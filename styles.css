@@ -1802,12 +1802,21 @@ input:focus-visible,
   color: var(--ink);
 }
 
-.rules-list code {
+.rules-list code,
+.rules-note code {
+  display: inline-block;
+  white-space: nowrap;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  padding: 0 4px;
-  border-radius: 4px;
+  padding: 0 5px;
+  border-radius: 5px;
   font-size: 0.84em;
+  line-height: 1.35;
+  vertical-align: baseline;
+}
+
+.rules-note code {
+  background: var(--surface);
 }
 
 .rules-note {
