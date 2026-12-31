@@ -252,6 +252,7 @@
       const muted = Online.isEmotesMuted();
       $('btn-mute-emotes').textContent = muted ? '🔕' : '💬';
       $('btn-mute-emotes').title = muted ? 'İfadeler Sessizde' : 'İfadeler Açık';
+      $('btn-mute-emotes').setAttribute('aria-pressed', muted ? 'true' : 'false');
     };
     syncMute();
     $('btn-mute-emotes').addEventListener('click', (e) => {
@@ -327,6 +328,7 @@
       ui.wasMyOnlineTurn = false;
       $('setup-screen').classList.add('hidden');
       $('game-screen').classList.remove('hidden');
+      try { window.scrollTo(0, 0); } catch (e) {}
       $('result-review-btn').classList.add('hidden');
       $('emote-bar').classList.remove('hidden');
       $('mode-tag').classList.toggle('hidden', !App.getGame().teamMode);

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'islem-dortlu-v4';
+const CACHE_NAME = 'islem-dortlu-v5';
 const CORE_PRECACHE = [
   './',
   './index.html',
@@ -73,16 +73,19 @@ self.addEventListener('fetch', (event) => {
 
   // Navigation requests (including /?room=XXXXXX invite links): Network-First with 2s timeout
   if (req.mode === 'navigate') {
+    const isPrivacyNav = url.pathname.endsWith('/privacy.html');
+    const isIndexNav = url.pathname === '/' || url.pathname.endsWith('/index.html');
+    const cacheKey = isPrivacyNav ? './privacy.html' : './index.html';
     event.respondWith(
       fetchWithTimeout(req, NAV_TIMEOUT_MS)
         .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic' && !url.search) {
+          if (res && res.status === 200 && res.type === 'basic' && !url.search && (isIndexNav || isPrivacyNav)) {
             const clone = res.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone)).catch(() => {}));
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone)).catch(() => {}));
           }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || Response.error()))
+        .catch(() => caches.match(cacheKey).then((cached) => cached || Response.error()))
     );
     return;
   }

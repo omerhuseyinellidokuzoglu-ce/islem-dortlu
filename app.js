@@ -1145,6 +1145,7 @@
     closeModal($('tutorial-modal'), false);
     $('setup-screen').classList.add('hidden');
     $('game-screen').classList.remove('hidden');
+    try { window.scrollTo(0, 0); } catch (e) {}
     $('result-review-btn').classList.add('hidden');
     $('mode-tag').classList.toggle('hidden', !game.teamMode);
 
@@ -1945,7 +1946,10 @@
         $('online-join-code-input').value = roomCode;
         Online.joinRoom(roomCode);
         if (window.history && typeof window.history.replaceState === 'function') {
-          window.history.replaceState(null, '', location.pathname);
+          params.delete('room');
+          const qs = params.toString();
+          const cleanUrl = location.pathname + (qs ? '?' + qs : '') + (location.hash || '');
+          window.history.replaceState(null, '', cleanUrl);
         }
       }
     } catch (e) {}

@@ -533,7 +533,7 @@
             baseAria += ', boş';
           } else {
             const ownerInfo = App.getGame().players[cell.owner];
-            baseAria += ', ' + ownerInfo.name + (sl >= 2 ? ', Çift Mühür (Kırılmaz)' : sl === 1 ? ', Tek Mühür' : ', Açık');
+            baseAria += ', ' + App.displayPlayerName(ownerInfo) + (sl >= 2 ? ', Çift Mühür (Kırılmaz)' : sl === 1 ? ', Tek Mühür' : ', Açık');
           }
           btn.dataset.baseAria = baseAria;
           btn.setAttribute('aria-label', baseAria);
@@ -654,7 +654,7 @@
       const owner = App.getGame().players[pinnedCell.owner];
       const sl = pinnedCell.sealLevel || 0;
       const sealTxt = sl >= 2 ? 'Çift Mühür' : (sl === 1 ? 'Tek Mühür · 2 ()' : 'Açık · 1+ ()');
-      ownerText = ' · ' + owner.name + ' (' + sealTxt + ')';
+      ownerText = ' · ' + App.displayPlayerName(owner) + ' (' + sealTxt + ')';
     }
     let curText = '';
     let curFrac = null;
@@ -716,7 +716,7 @@
       else if (sl >= 2) statusLabel = ' (Çift Mühür · Kırılmaz)';
       else if (sl === 1) statusLabel = ' (Tek Mühür · 2 parantezle çalınır)';
       else statusLabel = ' (Açık · 1+ parantezle çalınır)';
-      hint.textContent = coord + ' (' + cell.value + ') — ' + owner.name + statusLabel;
+      hint.textContent = coord + ' (' + cell.value + ') — ' + App.displayPlayerName(owner) + statusLabel;
     } else {
       hint.textContent = coord + ' (' + cell.value + ') — hedeflemek için tıkla';
     }
@@ -758,8 +758,8 @@
             : (isHumanTurn
               ? 'Kartlara tıkla veya klavyeden yaz…'
               : (player.isBot
-                ? player.name + ' hamlesini hesaplıyor…'
-                : (ui.onlineMode ? (player.name + ' sırasını oynuyor…') : '—')))));
+                ? App.displayPlayerName(player) + ' hamlesini hesaplıyor…'
+                : (ui.onlineMode ? (App.displayPlayerName(player) + ' sırasını oynuyor…') : '—')))));
       display.appendChild(ph);
     } else {
       const badSet = new Set();
@@ -1041,23 +1041,24 @@
     const opIds = handOps.map(c => c.id + ':' + c.value).join(',');
     const usedKey = Array.from(usedIds).sort().join(',');
     const swapKey = ui.swapMode ? Array.from(ui.swapSelectedIds).sort().join(',') : '';
+    const activeDisplayName = App.displayPlayerName(activePlayer);
     const handSig = [
       numIds, opIds, usedKey, swapKey,
       locked ? '1' : '0', hideCards ? '1' : '0', spectator ? '1' : '0',
       isMyOnlineTurn ? '1' : '0', ui.privacyActive ? '1' : '0', ui.swapMode ? '1' : '0',
-      activePlayer.name, showDeadBanner ? ('D' + deadSt.redrawsUsed) : '0',
+      activeDisplayName, showDeadBanner ? ('D' + deadSt.redrawsUsed) : '0',
       ui.onlinePendingMove ? '1' : '0'
     ].join('|');
     if (handSig === ui.lastHandSig) return;
     ui.lastHandSig = handSig;
 
     $('hand-title').textContent = ui.onlineMode
-      ? (isMyOnlineTurn ? 'Elindeki Kartlar (Sıra Sende!)' : ('Elindeki Kartlar · ' + activePlayer.name + ' oynuyor'))
+      ? (isMyOnlineTurn ? 'Elindeki Kartlar (Sıra Sende!)' : ('Elindeki Kartlar · ' + activeDisplayName + ' oynuyor'))
       : (ui.privacyActive
         ? 'Kartlar Gizli'
         : (spectator
-          ? (activePlayer.name + ' — Açık El (İzleyici)')
-          : (hideCards ? (activePlayer.name + ' — Kapalı El') : 'Elindeki Kartlar')));
+          ? (activeDisplayName + ' — Açık El (İzleyici)')
+          : (hideCards ? (activeDisplayName + ' — Kapalı El') : 'Elindeki Kartlar')));
 
     const numsWrap = $('hand-nums');
     numsWrap.innerHTML = '';

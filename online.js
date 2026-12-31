@@ -54,8 +54,10 @@
     }
   }
 
+  const DEV_TAB_MODE = useSessionStorageForDev();
+
   function loadProfile() {
-    const devTab = useSessionStorageForDev();
+    const devTab = DEV_TAB_MODE;
     try {
       const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -84,24 +86,27 @@
   }
 
   function saveProfile() {
-    const devTab = useSessionStorageForDev();
+    const devTab = DEV_TAB_MODE;
+    if (devTab) {
+      if (profile.playerToken) {
+        try {
+          if (global.sessionStorage) {
+            global.sessionStorage.setItem(SESSION_TOKEN_KEY, profile.playerToken);
+          }
+        } catch (e) {}
+      }
+      return;
+    }
     try {
       if (global.localStorage) {
         const payload = {
           name: profile.name,
           emotesMuted: profile.emotesMuted
         };
-        if (!devTab && profile.playerToken) payload.playerToken = profile.playerToken;
+        if (profile.playerToken) payload.playerToken = profile.playerToken;
         global.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       }
     } catch (e) {}
-    if (devTab && profile.playerToken) {
-      try {
-        if (global.sessionStorage) {
-          global.sessionStorage.setItem(SESSION_TOKEN_KEY, profile.playerToken);
-        }
-      } catch (e) {}
-    }
   }
 
   function resolveWsUrl() {

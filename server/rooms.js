@@ -141,6 +141,10 @@ function createRoomManager(config) {
 
   function getClientIp(req) {
     if (TRUST_PROXY && req && req.headers) {
+      const direct = req.headers['cf-connecting-ip'] || req.headers['true-client-ip'];
+      if (typeof direct === 'string' && direct.trim()) {
+        return direct.trim();
+      }
       const xff = req.headers['x-forwarded-for'];
       if (typeof xff === 'string' && xff.trim()) {
         return xff.split(',')[0].trim();
