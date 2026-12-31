@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: islem-dortlu
+    runtime: node
+    plan: free
+    healthCheckPath: /health
+    buildCommand: cd server && npm ci --omit=dev
+    startCommand: node server/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TOKEN_SECRET
+        generateValue: true

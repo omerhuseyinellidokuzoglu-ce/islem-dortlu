@@ -1,0 +1,13 @@
+{
+  "name": "islem-dortlu-server",
+  "version": "1.0.0",
+  "description": "Authoritative Node.js + WebSocket multiplayer server for İşlem Dörtlüsü",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test ../test_engine.js && node test_server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
