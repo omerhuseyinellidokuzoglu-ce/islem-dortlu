@@ -29,7 +29,7 @@
           <div class="brand-badge">4×</div>
           <div>
             <h1 class="setup-title">İşlem Dörtlüsü</h1>
-            <p class="setup-subtitle">Dört işlemi ve gerekli parantezi kullan, yatay·dikey·çapraz 4'lü veya 2×2 kare oluştur.</p>
+            <p class="setup-subtitle">İşlem kur, kareleri al, 4'lü sıra veya 2×2 ile kazan.</p>
           </div>
         </div>
         <div class="setup-header-actions">
@@ -41,8 +41,8 @@
 
       <div class="setup-section">
         <div id="mode-switch-group" class="segmented segmented-full mode-switch" role="tablist" aria-label="Oyun Modu">
-          <button class="seg-btn active" type="button" data-mode="offline" role="tab" aria-selected="true">🎮 Çevrimdışı (Yerel)</button>
-          <button class="seg-btn" type="button" data-mode="online" role="tab" aria-selected="false">🌐 Çevrimiçi (Online)</button>
+          <button class="seg-btn active" type="button" data-mode="offline" role="tab" aria-selected="true">🎮 Çevrimdışı</button>
+          <button class="seg-btn" type="button" data-mode="online" role="tab" aria-selected="false">🌐 Çevrimiçi</button>
         </div>
       </div>
 
@@ -61,7 +61,6 @@
             <button class="seg-btn" type="button" data-team="1" aria-pressed="false">Takım (2v2)</button>
           </div>
         </div>
-        <p id="team-mode-hint" class="team-hint hidden">Mavi Takım: 1. &amp; 3. oyuncu · Kırmızı Takım: 2. &amp; 4. oyuncu</p>
         <div id="player-rows" class="player-rows"></div>
       </div>
 
@@ -69,12 +68,12 @@
         <span class="setup-label">Tahta Boyutu</span>
         <div id="board-size-group" class="segmented segmented-full" role="group" aria-label="Tahta Boyutu">
           <button class="seg-btn active" type="button" data-size="8" aria-pressed="true">
-            8×8 (Hızlı · 2 Kişi Önerilen)
-            <span class="seg-sub">32 sayı×2 (6 asal) · 3 parantez (+1 kazanım)</span>
+            8×8
+            <span class="seg-sub">2 kişi · Hızlı</span>
           </button>
           <button class="seg-btn" type="button" data-size="10" aria-pressed="false">
-            10×10 (3–4 Kişi Önerilen)
-            <span class="seg-sub">50 sayı×2 (8 asal) · 3 parantez (+1 kazanım)</span>
+            10×10
+            <span class="seg-sub">3–4 kişi · Geniş</span>
           </button>
         </div>
       </div>
@@ -88,22 +87,21 @@
           <button class="seg-btn" type="button" data-time="60" aria-pressed="false">60 sn</button>
           <button class="seg-btn" type="button" data-time="90" aria-pressed="false">90 sn</button>
         </div>
-        <p class="team-hint timer-setup-hint">Süreli maçlarda kişi başı +30 sn Ek Süre Havuzu vardır. Süre aşımında pas geçilir; 1. yarıya düşer, 2. 15 sn olur, 3. ardışıkta diskalifiye edilir.</p>
+        <p id="timer-setup-hint" class="team-hint timer-setup-hint hidden">Kişi başı +30 sn ek süre.</p>
       </div>
 
       <div class="setup-section" id="privacy-row-wrap">
         <label class="toggle-row" for="privacy-toggle">
           <span>
-            <strong>Sıra Gizleme Perdesi (Pass &amp; Play)</strong><br>
-            <small class="muted-hint">Gerçek oyuncular arasında kartları gizler; tahta, skor ve geçmiş görünür kalır.</small>
+            <strong>Kartları Gizle</strong><br>
+            <small class="muted-hint">Aynı cihazda sıra geçerken elini gizler.</small>
           </span>
           <input id="privacy-toggle" type="checkbox" checked>
         </label>
       </div>
 
-      <div class="setup-footer">
-        <span class="setup-meta">El: 5 Sayı + 3 Op · Deste: 60 Sayı / 40 Op (+13 −10 ×12 ÷5)</span>
-        <button id="start-game-btn" class="btn btn-primary btn-lg" type="button">Oyunu Başlat →</button>
+      <div class="setup-footer setup-footer-solo">
+        <button id="start-game-btn" class="btn btn-primary btn-lg online-full-btn" type="button">Oyunu Başlat →</button>
       </div>
       </div>
 
@@ -123,24 +121,24 @@
         <!-- Hub: Quick Match / Create Private Room / Join by Code -->
         <div id="online-hub-view">
           <div class="setup-section">
-            <span class="setup-label">Hızlı Maç (Public)</span>
+            <span class="setup-label">Hızlı Maç</span>
             <div class="quick-match-grid">
               <button id="qm-1v1-btn" class="btn quick-match-btn" type="button">
-                <strong>⚡ 1v1 Hızlı</strong>
-                <span class="seg-sub">8×8 · 45 sn · Orta Bot Yedek</span>
+                <strong>⚡ 1v1</strong>
+                <span class="seg-sub">8×8 · 45 sn</span>
               </button>
               <button id="qm-4p-btn" class="btn quick-match-btn" type="button">
                 <strong>👥 4 Kişi</strong>
-                <span class="seg-sub">10×10 · 60 sn · Orta Bot Yedek</span>
+                <span class="seg-sub">10×10 · 60 sn</span>
               </button>
             </div>
           </div>
 
           <div class="setup-section online-card-box">
-            <span class="setup-label">Özel Oda Kur (Kodla / Linkle Davet)</span>
+            <span class="setup-label">Özel Oda Kur</span>
             <div class="online-cfg-grid">
               <div class="online-cfg-item">
-                <span class="online-cfg-lbl">Koltuk</span>
+                <span class="online-cfg-lbl">Oyuncu</span>
                 <div id="online-max-players-group" class="segmented">
                   <button class="seg-btn active" type="button" data-max="2" aria-pressed="true">2</button>
                   <button class="seg-btn" type="button" data-max="3" aria-pressed="false">3</button>
@@ -165,7 +163,7 @@
                 </div>
               </div>
               <div class="online-cfg-item">
-                <span class="online-cfg-lbl">Kopunca Bot</span>
+                <span class="online-cfg-lbl">Yedek Bot</span>
                 <div id="online-dc-bot-group" class="segmented">
                   <button class="seg-btn" type="button" data-diff="easy" aria-pressed="false">Kolay</button>
                   <button class="seg-btn active" type="button" data-diff="medium" aria-pressed="true">Orta</button>
@@ -174,7 +172,7 @@
               </div>
             </div>
             <label id="online-team-wrap" class="toggle-row online-team-toggle hidden" for="online-team-toggle">
-              <span><strong>2v2 Takım Modu</strong> (1 &amp; 3 Mavi · 2 &amp; 4 Kırmızı)</span>
+              <span><strong>2v2 Takım Modu</strong></span>
               <input id="online-team-toggle" type="checkbox">
             </label>
             <button id="online-create-room-btn" class="btn btn-primary online-full-btn" type="button">Oda Kur →</button>
@@ -309,7 +307,7 @@
           <div id="privacy-overlay" class="privacy-overlay hidden">
             <div id="privacy-dot" class="victory-badge privacy-avatar">👤</div>
             <h3 id="privacy-title">Sıra Oyuncu 2'de</h3>
-            <p>Kartlarını rakipler görmesin diye gizledik. Hazır olduğunda aç.</p>
+            <p>Hazır olduğunda dokun.</p>
             <button id="reveal-hand-btn" class="btn btn-primary btn-lg" type="button">Kartları Göster</button>
           </div>
 
@@ -358,7 +356,7 @@
             </div>
 
             <div id="swap-active-hint" class="swap-active-hint hidden">
-              Değiştirmek istediğin kartları seç, sonra onayla (bu tur işlem yapmadan geçilir).
+              Değiştireceğin kartları seç (tur geçer).
             </div>
 
             <div class="hand-group">
@@ -372,7 +370,7 @@
             </div>
 
             <div class="swap-bar">
-              <button id="btn-toggle-swap" class="btn btn-sm" type="button">↻ Kart Değiştir (Tur Geç)</button>
+              <button id="btn-toggle-swap" class="btn btn-sm" type="button">↻ Kart Değiştir</button>
               <div id="swap-actions" class="swap-actions hidden">
                 <button id="btn-swap-all" class="btn btn-sm" type="button">Tümü</button>
                 <button id="btn-swap-cancel" class="btn btn-sm" type="button">İptal</button>
@@ -422,7 +420,7 @@
         <li><strong>Kart Değiştirme &amp; Oyun Sonu:</strong> İşlem yapmadan istediğin kadar kartı değiştirebilirsin (önce yenileri çekilir, değiştirilenler çekme destesine geri karılır — ıskartaya gitmez). Elindeki kartlarla tahtada <strong>hiçbir geçerli hamle yoksa (ölü el)</strong>, tur kaybetmeden tek tıkla <strong>tüm elini ücretsiz yenileyebilirsin</strong> (tur başına en fazla 3 kez). Tahta dolsa bile parantezli çalma hamlesi kaldığı sürece oyun sürer. Üst üste 2 tam tur hiçbir kare alınamazsa en çok kareye (eşitlikte en çok mühürlü kareye) sahip taraf kazanır.</li>
       </ul>
       <div class="rules-note">
-        <strong>Klavye &amp; İpuçları:</strong> Kartlara tıklamak yerine doğrudan klavyeden <code>(4+5)*8</code> yazabilirsin. İşlem alanında token'ların arasına tıklayıp imleç koyarak istediğin yere parantez ekleyebilirsin. Tahtadaki herhangi bir kareye tıklayıp onu <strong>hedef</strong> olarak sabitleyebilir ve ikiz kopyasını görebilirsin.
+        <strong>Klavye &amp; İpuçları:</strong> Kartlara tıklamak yerine doğrudan klavyeden <code>(4+5)*8</code> yazabilirsin. İşlem alanında işlemin arasına dokunup istediğin yere parantez ekleyebilirsin. Tahtadaki herhangi bir kareye tıklayıp onu <strong>hedef</strong> olarak sabitleyebilir ve ikiz kopyasını görebilirsin.
       </div>
     </div>
   </div>
@@ -431,7 +429,7 @@
   <div id="discard-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="discard-title">
     <div class="modal-card discard-modal-card">
       <div class="modal-header">
-        <h2 id="discard-title">Kart Takip Tablosu (Iskarta)</h2>
+        <h2 id="discard-title">Kart Takibi</h2>
         <button id="close-discard-btn" class="btn btn-sm btn-ghost" type="button">✕ Kapat</button>
       </div>
       <div id="discard-summary" class="discard-summary"></div>
@@ -462,7 +460,7 @@
         </label>
         <label class="toggle-row" for="setting-haptics-toggle">
           <span>
-            <strong>Titreşim (Haptics)</strong><br>
+            <strong>Titreşim</strong><br>
             <small class="muted-hint">Mobil cihazlarda dokunma ve hamle titreşimi.</small>
           </span>
           <input id="setting-haptics-toggle" type="checkbox" checked>
@@ -477,7 +475,7 @@
         <label class="toggle-row" for="setting-hide-names-toggle">
           <span>
             <strong>Hızlı Maçta İsimleri Gizle</strong><br>
-            <small class="muted-hint">Public maçlarda rakipleri "Oyuncu 1/2…" olarak gösterir.</small>
+            <small class="muted-hint">Hızlı maçlarda rakipleri "Oyuncu 1/2…" olarak gösterir.</small>
           </span>
           <input id="setting-hide-names-toggle" type="checkbox">
         </label>
@@ -529,7 +527,7 @@
       <div id="victory-stats" class="victory-stats"></div>
       <div class="victory-actions">
         <button id="victory-inspect-btn" class="btn" type="button">Tahtayı İncele</button>
-        <button id="victory-rematch-btn" class="btn btn-primary" type="button">Aynı Ayarlarla Yeniden</button>
+        <button id="victory-rematch-btn" class="btn btn-primary" type="button">Tekrar Oyna</button>
         <button id="victory-setup-btn" class="btn" type="button">Kuruluma Dön</button>
       </div>
     </div>

@@ -469,7 +469,6 @@
   function updateTeamControlsVisibility() {
     const showTeam = setup.playerCount === 4;
     $('team-mode-wrap').classList.toggle('hidden', !showTeam);
-    $('team-mode-hint').classList.toggle('hidden', !(showTeam && setup.teamMode));
   }
 
   function updatePrivacyToggleVisibility() {
@@ -535,6 +534,9 @@
         b.classList.toggle('active', isActive);
         b.setAttribute('aria-pressed', String(isActive));
       });
+      if ($('timer-setup-hint')) {
+        $('timer-setup-hint').classList.toggle('hidden', setup.turnTimeLimit === 0);
+      }
     });
 
     $('privacy-toggle').addEventListener('change', (e) => {

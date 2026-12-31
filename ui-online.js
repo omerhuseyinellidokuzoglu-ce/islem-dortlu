@@ -119,7 +119,7 @@
     if (penalty.banned) {
       el.textContent = '⛔ Ardışık terk nedeniyle Hızlı Maç yasağı: ' + Math.ceil(penalty.remainingSec / 60) + ' dk kaldı.';
     } else {
-      el.textContent = '⚠️ Uyarı: Public maçtan erken ayrıldın. Bir sonraki terk geçici bekleme cezası getirir.';
+      el.textContent = '⚠️ Uyarı: Hızlı maçtan erken ayrıldın. Bir sonraki terk geçici bekleme cezası getirir.';
     }
   }
 
@@ -135,11 +135,11 @@
     $('lobby-code').textContent = room.isPublic ? 'Hızlı Maç' : room.code;
     $('lobby-copy-link-btn').classList.toggle('hidden', Boolean(room.isPublic));
 
-    const modeTxt = room.isPublic ? 'Hızlı Maç (Public)' : 'Özel Oda';
+    const modeTxt = room.isPublic ? 'Hızlı Maç' : 'Özel Oda';
     const timeTxt = room.turnTimeLimit > 0 ? (room.turnTimeLimit + ' sn') : 'Sınırsız';
     const teamTxt = room.teamMode ? ' · 2v2 Takım' : '';
     const dcTxt = room.isPublic ? 'Orta' : (DIFF_LABELS[room.reconnectBotDifficulty] || 'Orta');
-    $('lobby-meta').textContent = modeTxt + ' · ' + room.size + '×' + room.size + teamTxt + ' · ' + timeTxt + ' · Kopunca Bot: ' + dcTxt;
+    $('lobby-meta').textContent = modeTxt + ' · ' + room.size + '×' + room.size + teamTxt + ' · ' + timeTxt + ' · Yedek Bot: ' + dcTxt;
 
     const seatsEl = $('lobby-seats');
     seatsEl.innerHTML = '';

@@ -509,6 +509,10 @@ input:focus-visible,
   flex-wrap: wrap;
 }
 
+.setup-footer-solo {
+  justify-content: center;
+}
+
 .setup-meta {
   font-size: 0.79rem;
   color: var(--ink-muted);

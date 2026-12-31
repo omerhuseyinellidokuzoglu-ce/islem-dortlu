@@ -756,7 +756,7 @@
           : (ui.spectatorPaused
             ? 'İzleyici modu duraklatıldı.'
             : (isHumanTurn
-              ? 'Kartlara tıkla veya klavyeden yaz…'
+              ? 'Kart seç…'
               : (player.isBot
                 ? App.displayPlayerName(player) + ' hamlesini hesaplıyor…'
                 : (ui.onlineMode ? (App.displayPlayerName(player) + ' sırasını oynuyor…') : '—')))));
@@ -896,7 +896,7 @@
       } else {
         el.textContent = player.parensLeft === 0
           ? 'Parantez hakkın bitti — parantezsiz 3 operatörlü hamleyle +1 parantez kazanabilirsin!'
-          : 'En az 2 sayı ve 1 operatör ile hedef üret.';
+          : 'Hedef sayı üret.';
       }
       return;
     }
@@ -975,17 +975,17 @@
 
     if (evalRes.parenPairs >= 2) {
       el.classList.add('seal');
-      el.textContent = '🛡🛡 Sonuç = ' + evalRes.value + ' (Çift Mühür / Kırma) — parlayan ' + eligibleCount + ' kareden birine tıkla!';
+      el.textContent = '🛡🛡 ' + evalRes.value + ' — Çift Mühür / Kır';
     } else if (evalRes.parenPairs === 1) {
       el.classList.add('seal');
-      el.textContent = '🛡 Sonuç = ' + evalRes.value + ' (Tek Mühür / Çalma) — parlayan ' + eligibleCount + ' kareden birine tıkla!';
+      el.textContent = '🛡 ' + evalRes.value + ' — Mühürle / Çal';
     } else {
       el.classList.add('ok');
       const maxP = App.getGame().maxParens || App.getGame().initialParens;
       const earnNote = (evalRes.parenPairs === 0 && (evalRes.opCount || 0) >= 3 && player.parensLeft < maxP)
-        ? ' (+1 parantez kazanımı!)'
+        ? ' (+1 parantez)'
         : '';
-      el.textContent = '✓ Sonuç = ' + evalRes.value + ' — parlayan ' + eligibleCount + ' kareden birine tıkla!' + earnNote;
+      el.textContent = '✓ ' + evalRes.value + ' — Parlayan kareye dokun' + earnNote;
     }
   }
 
