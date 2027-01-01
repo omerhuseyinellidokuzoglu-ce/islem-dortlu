@@ -232,7 +232,7 @@
       setStatus('offline');
       emit('onError', {
         code: 'server_not_configured',
-        message: 'Canlı sunucu adresi henüz yapılandırılmadı.'
+        message: 'Çevrimiçi sunucu şu an erişilemiyor.'
       });
       return;
     }
@@ -328,7 +328,7 @@
       if (ev && ev.code === 4000) {
         manualDisconnect = true;
         clearPendingIntent();
-        emit('onError', { code: 'session_replaced', message: 'Oturum başka bir sekmede veya cihazda devralındı.' });
+        emit('onError', { code: 'session_replaced', message: 'Oyun başka bir sekmede veya cihazda açıldı.' });
         return;
       }
       if (!manualDisconnect) scheduleReconnect();

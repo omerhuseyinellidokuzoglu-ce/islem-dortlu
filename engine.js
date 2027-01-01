@@ -58,10 +58,10 @@
   };
 
   const PLAYER_COLORS = [
-    { id: 'blue', name: 'Mavi', hex: '#2456A8', soft: '#DBEAFE', border: '#1A3F7D', ink: '#1A3668' },
-    { id: 'red', name: 'Kırmızı', hex: '#C84630', soft: '#FEE2E2', border: '#9A3321', ink: '#7D2719' },
-    { id: 'green', name: 'Yeşil', hex: '#0D7A58', soft: '#D1FAE5', border: '#095A40', ink: '#074732' },
-    { id: 'purple', name: 'Mor', hex: '#6D3FA8', soft: '#EDE9FE', border: '#522E80', ink: '#3F2263' }
+    { id: 'blue', name: 'Mavi', hex: '#2456A8', soft: '#E5ECF6', border: '#1A3F7D', ink: '#1A3668' },
+    { id: 'red', name: 'Kırmızı', hex: '#C84630', soft: '#F7E6E2', border: '#9A3321', ink: '#7D2719' },
+    { id: 'green', name: 'Yeşil', hex: '#0D7A58', soft: '#E2F0E8', border: '#095A40', ink: '#074732' },
+    { id: 'purple', name: 'Mor', hex: '#6D3FA8', soft: '#EEE7F5', border: '#522E80', ink: '#3F2263' }
   ];
 
   const TEAM_COLORS = [
@@ -462,7 +462,7 @@
           redundantIndices: [],
           uselessIndices: [],
           errorCode: 'syntax',
-          errorMessage: 'İfade dizilimi geçersiz.'
+          errorMessage: 'İşlem sırası hatalı'
         };
       }
       if (t.type === 'num' && !Number.isSafeInteger(t.value)) {
@@ -517,7 +517,7 @@
             redundantIndices: [i],
             uselessIndices: [],
             errorCode: 'empty_paren',
-            errorMessage: 'Boş veya hatalı kapanan parantez var.'
+            errorMessage: 'Parantez içi boş olamaz'
           };
         } else {
           return {
@@ -528,7 +528,7 @@
             redundantIndices: [],
             uselessIndices: [],
             errorCode: 'syntax',
-            errorMessage: 'İki operatör yan yana gelemez veya ifade operatörle başlayamaz.'
+            errorMessage: 'İki işaret yan yana gelemez'
           };
         }
       } else {
@@ -545,7 +545,7 @@
               redundantIndices: [i],
               uselessIndices: [],
               errorCode: 'paren_unbalanced',
-              errorMessage: 'Eşleşmeyen ")" parantezi var.'
+              errorMessage: 'Fazla ")" var'
             };
           }
           const openIdx = stack.pop();
@@ -560,7 +560,7 @@
             redundantIndices: [],
             uselessIndices: [],
             errorCode: 'syntax',
-            errorMessage: 'Sayılar veya parantezler arasına operatör koymalısın.'
+            errorMessage: 'Araya işlem işareti ekle'
           };
         }
       }
@@ -575,7 +575,7 @@
         redundantIndices: [],
         uselessIndices: [],
         errorCode: 'paren_unbalanced',
-        errorMessage: 'Açılan parantezi ")" ile kapatmalısın.'
+        errorMessage: 'Parantezi ")" ile kapat'
       };
     }
 
@@ -588,7 +588,7 @@
         redundantIndices: [],
         uselessIndices: [],
         errorCode: 'incomplete',
-        errorMessage: 'İşlemi bir sayı ile tamamlamalısın.'
+        errorMessage: 'Bir sayı daha ekle'
       };
     }
 
@@ -601,7 +601,7 @@
         redundantIndices: [],
         uselessIndices: [],
         errorCode: 'too_short',
-        errorMessage: 'En az 2 sayı ve 1 operatör kullanmalısın.'
+        errorMessage: 'En az 2 sayı ve 1 işlem seç'
       };
     }
 
@@ -660,7 +660,7 @@
         uselessIndices: [],
         isOuterWrapOnly: redundantIndices.length === 2 && redundantIndices[0] === 0 && redundantIndices[1] === tokens.length - 1,
         errorCode: 'redundant_paren',
-        errorMessage: 'Gereksiz parantez! Bu parantez işlem önceliğini değiştirmiyor.'
+        errorMessage: 'Gereksiz parantez — sonucu değiştirmiyor'
       };
     }
 
@@ -676,7 +676,7 @@
           redundantIndices: [],
           uselessIndices: useless,
           errorCode: 'useless_term',
-          errorMessage: 'Etkisiz işlem kullanılamaz (×1, ÷1 veya birbirini sıfırlayan terim).'
+          errorMessage: 'Etkisiz işlem yasak (×1, ÷1 veya sıfırlama)'
         };
       }
     }
@@ -690,7 +690,7 @@
         redundantIndices: [],
         uselessIndices: [],
         errorCode: 'non_integer',
-        errorMessage: 'Sonuç tam sayı olmalıdır: ' + formatFraction(resultFrac)
+        errorMessage: 'Tam sayı değil (' + formatFraction(resultFrac) + ')'
       };
     }
 
@@ -703,7 +703,7 @@
         redundantIndices: [],
         uselessIndices: [],
         errorCode: 'non_positive',
-        errorMessage: 'Sonuç pozitif bir tam sayı olmalıdır (' + intVal + ').'
+        errorMessage: 'Pozitif sayı olmalı (' + intVal + ')'
       };
     }
 

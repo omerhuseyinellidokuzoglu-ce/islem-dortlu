@@ -22,14 +22,14 @@
 
     if (ui.onlineFatalDisconnected) {
       severity = 'err';
-      text = ui.onlineTransientError || 'Oturum başka bir sekmede veya cihazda devralındı.';
-      actionLabel = 'Kuruluma Dön';
+      text = ui.onlineTransientError || 'Oyun başka bir sekmede veya cihazda açıldı.';
+      actionLabel = 'Menü';
       actionFn = () => App.returnToSetup(false);
     } else if (ui.onlineConnStatus !== 'online') {
       severity = 'warn';
       text = ui.onlineConnStatus === 'connecting'
-        ? '🔌 Sunucuya yeniden bağlanılıyor…'
-        : '🔌 Bağlantı koptu — yeniden bağlanılıyor…';
+        ? 'Yeniden bağlanılıyor…'
+        : 'Bağlantı koptu · Tekrar deneniyor…';
       actionLabel = 'Şimdi Dene';
       actionFn = () => {
         if (Online) Online.connect();
@@ -46,7 +46,11 @@
 
     el.className = 'game-online-banner ' + severity;
     const span = document.createElement('span');
-    span.textContent = text;
+    if (ui.onlineConnStatus !== 'online' && !ui.onlineFatalDisconnected) {
+      span.innerHTML = App.UI_ICONS.plug + ' ' + App.escapeHtml(text);
+    } else {
+      span.textContent = text;
+    }
     el.appendChild(span);
     if (actionLabel && actionFn) {
       const btn = document.createElement('button');
@@ -117,9 +121,9 @@
     }
     el.classList.remove('hidden');
     if (penalty.banned) {
-      el.textContent = '⛔ Ardışık terk nedeniyle Hızlı Maç yasağı: ' + Math.ceil(penalty.remainingSec / 60) + ' dk kaldı.';
+      el.innerHTML = App.UI_ICONS.ban + ' Erken ayrılma cezası: Hızlı Maç ' + Math.ceil(penalty.remainingSec / 60) + ' dk kilitli.';
     } else {
-      el.textContent = '⚠️ Uyarı: Hızlı maçtan erken ayrıldın. Bir sonraki terk geçici bekleme cezası getirir.';
+      el.innerHTML = App.UI_ICONS.warn + ' Son hızlı maçtan erken ayrıldın. Tekrarında bekleme cezası uygulanır.';
     }
   }
 
@@ -139,9 +143,9 @@
     const lblEl = $('lobby-header-label');
     if (room.isPublic) {
       if (lblEl) lblEl.textContent = 'Eşleşme';
-      codeEl.textContent = room.maxPlayers === 2
-        ? ('⚡ 1v1 · ' + room.size + '×' + room.size)
-        : ('👥 ' + room.maxPlayers + ' Kişi · ' + room.size + '×' + room.size);
+      codeEl.innerHTML = room.maxPlayers === 2
+        ? (App.UI_ICONS.bolt + ' 1v1 · ' + (Number(room.size) | 0) + '×' + (Number(room.size) | 0))
+        : (App.UI_ICONS.users + ' ' + (Number(room.maxPlayers) | 0) + ' Kişi · ' + (Number(room.size) | 0) + '×' + (Number(room.size) | 0));
       codeEl.classList.add('is-public');
       $('lobby-meta').textContent = timeTxt + ' · Yedek Bot: ' + dcTxt;
     } else {
@@ -169,9 +173,9 @@
 
       const label = document.createElement('span');
       if (s) {
-        label.textContent = s.name + (s.isMe ? ' (Sen)' : '') + (s.isHost ? ' 👑' : '');
+        label.innerHTML = App.escapeHtml(s.name) + (s.isMe ? ' (Sen)' : '') + (s.isHost ? (' ' + App.UI_ICONS.crown) : '');
       } else {
-        label.textContent = 'Koltuk ' + (i + 1) + ' — Bekleniyor…';
+        label.textContent = 'Oyuncu ' + (i + 1) + ' bekleniyor…';
       }
       left.appendChild(label);
 
@@ -194,7 +198,7 @@
       } else if (s) {
         const st = document.createElement('span');
         st.className = 'seat-status-pill' + (s.connected ? ' ok' : '');
-        st.textContent = s.connected ? 'Hazır' : '⏳ Bağlantı yok';
+        st.innerHTML = s.connected ? 'Hazır' : (App.UI_ICONS.clock + ' Bağlantı yok');
         right.appendChild(st);
       }
 
@@ -215,12 +219,10 @@
     $('lobby-start-btn').disabled = !startReady;
 
     $('lobby-status-text').textContent = room.isPublic
-      ? (room.isHost
-        ? ('Oyuncular bekleniyor (' + room.seats.length + '/' + room.maxPlayers + ') — dolunca otomatik başlar; hemen oynamak için "Botlarla Başlat"a bas.')
-        : ('Oyuncular bekleniyor (' + room.seats.length + '/' + room.maxPlayers + ') — dolunca otomatik başlar…'))
+      ? ('Oyuncu bekleniyor (' + room.seats.length + '/' + room.maxPlayers + ') · Dolunca başlar.')
       : (!room.isHost
-        ? 'Oda kurucusunun (👑) oyunu başlatması bekleniyor…'
-        : (startReady ? 'Başlamaya hazır!' : (room.teamMode ? '2v2 için 4 koltuk dolu olmalı (+ Bot ekleyebilirsin).' : 'En az 2 oyuncu gerekli (kodu paylaş veya + Bot ekle).')));
+        ? 'Kurucunun başlatması bekleniyor…'
+        : (startReady ? 'Başlamaya hazır!' : (room.teamMode ? '2v2 için 4 oyuncu gerekli.' : 'Başlamak için en az 2 oyuncu gerekli.')));
   }
 
   function switchSetupTab(mode) {
@@ -389,16 +391,17 @@
           ui.fanfareTimer = setTimeout(() => { ui.fanfareTimer = null; App.playSfx('win'); }, 260);
         }
         App.clearVictoryTimer();
+        const winDelay = (App.getGame().winningCells && App.getGame().winningCells.length > 0) ? 1150 : 480;
         ui.victoryModalTimer = setTimeout(() => {
           ui.victoryModalTimer = null;
           if (App.getGame() && App.isGameEnded()) App.showVictoryModal();
-        }, 420);
+        }, winDelay);
       }
     } else {
       const isNowMyTurn = App.getGame().currentPlayerIndex === ui.onlineViewerIndex && !App.getGame().players[App.getGame().currentPlayerIndex].isBot;
       if (!ui.wasMyOnlineTurn && isNowMyTurn && !isFreshMatch) {
         App.playSfx('yourTurn');
-        if (document.hidden) document.title = '🔔 Sıra Sende! — İşlem Dörtlüsü';
+        if (document.hidden) document.title = 'Sıra Sende! — İşlem Dörtlüsü';
       }
       ui.wasMyOnlineTurn = isNowMyTurn;
       App.startTimerLoop();
@@ -502,16 +505,17 @@
           ui.fanfareTimer = setTimeout(() => { ui.fanfareTimer = null; App.playSfx('win'); }, 260);
         }
         App.clearVictoryTimer();
+        const winDelay = (App.getGame().winningCells && App.getGame().winningCells.length > 0) ? 1150 : 480;
         ui.victoryModalTimer = setTimeout(() => {
           ui.victoryModalTimer = null;
           if (App.getGame() && App.isGameEnded()) App.showVictoryModal();
-        }, 420);
+        }, winDelay);
       }
     } else {
       const isNowMyTurn = App.getGame().currentPlayerIndex === ui.onlineViewerIndex && !App.getGame().players[App.getGame().currentPlayerIndex].isBot;
       if (!ui.wasMyOnlineTurn && isNowMyTurn) {
         App.playSfx('yourTurn');
-        if (document.hidden) document.title = '🔔 Sıra Sende! — İşlem Dörtlüsü';
+        if (document.hidden) document.title = 'Sıra Sende! — İşlem Dörtlüsü';
       }
       ui.wasMyOnlineTurn = isNowMyTurn;
       App.startTimerLoop();
@@ -666,7 +670,7 @@
       const markCopied = (lbl) => {
         const btn = $('lobby-copy-link-btn');
         btn.textContent = lbl;
-        setTimeout(() => { btn.textContent = '📋 Linki Kopyala'; }, 1600);
+        setTimeout(() => { btn.innerHTML = App.UI_ICONS.copy + ' Daveti Kopyala'; }, 1600);
       };
 
       if (navigator.share && typeof navigator.share === 'function' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {

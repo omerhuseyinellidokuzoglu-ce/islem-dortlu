@@ -5,12 +5,13 @@
   const TUT_DONE_KEY = 'islem_dortlu_tut_done_v1';
 
   const SHIELD_SVG = '<svg class="seal-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9d1d9" stroke="#3b2d22" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fbf7ef"/>' +
     '</svg>';
 
   const STEPS = [
     {
-      title: '1. Temel Kare Alma',
+      title: 'Temel Kare Alma',
       prompt: 'Kartlarına dokunarak <strong>4 × 6</strong> işlemini kur, sonra parlayan <strong>24</strong> karesine dokun!',
       hint: 'Sırayla 4, ×, 6 kartlarına dokun ve B2 (24) karesini seç.',
       successText: 'Harika! İlk kareni aldın. Boş kareler parantezsiz alınırsa açık (korumasız) kalır.',
@@ -31,7 +32,7 @@
       preset: [] // { r, c, ownerTeam, sealLevel }
     },
     {
-      title: '2. Parantezle Çal & Mühürle',
+      title: 'Parantezle Çal ve Mühürle',
       prompt: 'Rakibin açık <strong>32</strong> karesini çalmak için <strong>gerekli parantez</strong> gerekir. <strong>(3 + 5) × 4</strong> kur ve altın parlayan 32 karesine dokun!',
       hint: 'Önce ( aç, sonra 3 + 5 yazıp ) kapa, ardından × 4 ekle ve C2 (32) karesine dokun.',
       successText: 'Mükemmel! Rakibin karesini çaldın ve 1 beyaz kalkanla mühürledin. Tek mührü kırmak için 2 parantez gerekir!',
@@ -55,8 +56,8 @@
       ]
     },
     {
-      title: '3. 2×2 Kare ile Kazan!',
-      prompt: 'Yatay/dikey/çapraz 4\'lü <strong>VEYA 2×2 kare</strong> kazandırır! <strong>7 + 8</strong> (ya da <strong>3 × 5</strong>) kurup <strong>C3 (15)</strong> karesini al ve maçı bitir!',
+      title: '2×2 Kare ile Kazan',
+      prompt: 'Yatay/dikey/çapraz 4\'lü <strong>veya 2×2 kare</strong> kazandırır. <strong>7 + 8</strong> (ya da <strong>3 × 5</strong>) kurup <strong>C3 (15)</strong> karesini al!',
       hint: '7 + 8 veya 3 × 5 işlemini kur, sonra C3 (15) karesine dokun.',
       successText: 'Tebrikler! 2×2 kareyi tamamlayıp kazandın. Artık gerçek maçlara hazırsın!',
       parensLeft: 0,
@@ -272,7 +273,7 @@
     if (tutTokens.length === 0) {
       const ph = document.createElement('span');
       ph.className = 'expr-placeholder';
-      ph.textContent = stepCompleted ? 'Adım tamamlandı ✓' : 'Aşağıdaki kartlarla işlemi kur…';
+      ph.textContent = stepCompleted ? '' : 'Aşağıdaki kartlarla işlemi kur…';
       expr.appendChild(ph);
     } else {
       const badSet = new Set();
@@ -344,7 +345,7 @@
     status.className = 'eval-status tut-status';
     if (stepCompleted) {
       status.classList.add('ok');
-      status.textContent = stepIdx === STEPS.length - 1 ? '🏆 Öğretici tamamlandı!' : '✓ Doğru hamle! Devam etmek için Sonraki Adım\'a dokun.';
+      status.textContent = '';
     } else if (tutTokens.length === 0) {
       status.textContent = 'Hedef kare: ' + E.coordLabel(spec.targetR, spec.targetC) + ' (' + spec.targetVal + ')';
     } else if (!evalRes.valid) {
@@ -408,7 +409,7 @@
       const hintBtn = document.createElement('button');
       hintBtn.type = 'button';
       hintBtn.className = 'btn btn-sm';
-      hintBtn.textContent = '💡 İpucu';
+      hintBtn.textContent = 'İpucu';
       hintBtn.addEventListener('click', () => {
         hintShown = true;
         render();

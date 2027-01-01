@@ -278,18 +278,51 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Shield SVG helpers
+  // Metallic 2-tone Shield SVG helpers
   const SHIELD_WHITE_SVG = '<svg class="seal-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9d1d9" stroke="#3b2d22" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fbf7ef"/>' +
     '</svg>';
   const SHIELD_GOLD_SVG = '<svg class="seal-icon gold" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9942a" stroke="#5c3b09" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fff2b8"/>' +
     '</svg>';
+  const SOUND_ON_SVG = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SOUND_OFF_SVG = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+  const SHIELD_INLINE_SILVER = '<svg class="inline-shield" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9d1d9" stroke="#3b2d22" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fbf7ef"/>' +
+    '</svg>';
+  const SHIELD_INLINE_GOLD = '<svg class="inline-shield" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9942a" stroke="#5c3b09" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fff2b8"/>' +
+    '</svg>';
+  const UI_ICONS = {
+    bolt: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    refresh: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+    clock: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+    swords: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/></svg>',
+    ban: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+    bot: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
+    copy: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    crown: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8l-2 10z"/></svg>',
+    plug: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>',
+    users: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    warn: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    check: '<svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
 
   function renderSealBadges(level) {
     if (!level || level <= 0) return '';
     if (level === 1) return '<span class="seal-badges">' + SHIELD_WHITE_SVG + '</span>';
     return '<span class="seal-badges">' + SHIELD_GOLD_SVG + SHIELD_GOLD_SVG + '</span>';
+  }
+
+  function renderInlineShield(level) {
+    if (!level || level <= 0) return '';
+    if (level === 1) return SHIELD_INLINE_SILVER;
+    return SHIELD_INLINE_GOLD + SHIELD_INLINE_GOLD;
   }
 
   function escapeHtml(str) {
@@ -565,7 +598,8 @@
     });
 
     $('setup-tutorial-btn').addEventListener('click', openTutorial);
-    $('game-tutorial-btn').addEventListener('click', openTutorial);
+    if ($('game-tutorial-btn')) $('game-tutorial-btn').addEventListener('click', openTutorial);
+    if ($('rules-tutorial-btn')) $('rules-tutorial-btn').addEventListener('click', () => { closeRulesModal(); openTutorial(); });
     $('close-tutorial-btn').addEventListener('click', closeTutorial);
     $('tutorial-modal').addEventListener('click', (e) => {
       if (e.target === $('tutorial-modal')) closeTutorial();
@@ -641,11 +675,12 @@
     });
     $('setting-reset-data-btn').addEventListener('click', () => {
       openConfirmModal(
-        'Tüm Yerel Veriler Sıfırlansın mı?',
-        'Ses, titreşim, erişilebilirlik ayarları, öğretici kaydı, takma adın ve misafir kimliğin cihazdan silinecek.',
+        'Veriler Sıfırlansın mı?',
+        'Ayarların, takma adın ve yerel kayıtların cihazdan silinecek.',
         () => {
           resetAllLocalData();
-        }
+        },
+        'Sıfırla'
       );
     });
   }
@@ -677,19 +712,28 @@
 
   function openModal(modalEl) {
     if (!modalEl) return;
+    if (modalEl._closeTimer) {
+      clearTimeout(modalEl._closeTimer);
+      modalEl._closeTimer = null;
+    }
     // Pause bot moves while any modal is open so bots never play/win behind Tutorial/Rules/Confirm
     clearBotTimer();
     if (ui.activeModal && ui.activeModal !== modalEl) {
       const prev = ui.activeModal;
+      if (prev._closeTimer) {
+        clearTimeout(prev._closeTimer);
+        prev._closeTimer = null;
+      }
       if (prev === $('tutorial-modal') && Tut) Tut.close(true);
       if (prev === $('confirm-modal')) ui.confirmCallback = null;
+      prev.classList.remove('is-closing');
       prev.classList.add('hidden');
       // Preserve original ui.modalReturnFocus from before the modal stack
     } else if (ui.activeModal !== modalEl) {
       ui.modalReturnFocus = (document.activeElement instanceof HTMLElement) ? document.activeElement : null;
     }
     ui.activeModal = modalEl;
-    modalEl.classList.remove('hidden');
+    modalEl.classList.remove('is-closing', 'hidden');
     if ($('setup-screen')) $('setup-screen').inert = true;
     if ($('game-screen')) $('game-screen').inert = true;
     const focusables = getFocusableElements(modalEl);
@@ -699,7 +743,22 @@
   function closeModal(modalEl, restoreFocus) {
     if (!modalEl) return;
     const shouldRestore = restoreFocus !== false;
-    modalEl.classList.add('hidden');
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (modalEl._closeTimer) {
+      clearTimeout(modalEl._closeTimer);
+      modalEl._closeTimer = null;
+    }
+    if (reduced || modalEl.classList.contains('hidden')) {
+      modalEl.classList.remove('is-closing');
+      modalEl.classList.add('hidden');
+    } else {
+      modalEl.classList.add('is-closing');
+      modalEl._closeTimer = setTimeout(() => {
+        modalEl._closeTimer = null;
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('is-closing');
+      }, 155);
+    }
     if (ui.activeModal === modalEl) {
       const target = ui.modalReturnFocus;
       ui.activeModal = null;
@@ -741,9 +800,10 @@
     if (showReviewBtn) $('result-review-btn').classList.remove('hidden');
   }
 
-  function openConfirmModal(title, message, onConfirm) {
+  function openConfirmModal(title, message, onConfirm, okLabel) {
     $('confirm-title').textContent = title;
     $('confirm-message').textContent = message;
+    $('confirm-ok-btn').textContent = okLabel || 'Onayla';
     ui.confirmCallback = onConfirm;
     openModal($('confirm-modal'));
   }
@@ -830,7 +890,7 @@
     const btn = $('sound-toggle-btn');
     if (!btn || !Sfx) return;
     const on = Sfx.isSoundEnabled();
-    btn.textContent = on ? '🔊' : '🔇';
+    btn.innerHTML = on ? SOUND_ON_SVG : SOUND_OFF_SVG;
     btn.setAttribute('aria-pressed', String(on));
     btn.title = on ? 'Ses Açık' : 'Ses Kapalı';
   }
@@ -872,13 +932,14 @@
   function returnToSetup(requireConfirm) {
     if (requireConfirm && isActiveHumanMatch()) {
       openConfirmModal(
-        ui.onlineMode ? 'Maçtan Ayrılınsın mı?' : 'Kuruluma Dönülsün mü?',
+        ui.onlineMode ? 'Maçtan Ayrıl' : 'Menüye Dön',
         ui.onlineMode
           ? (ui.onlineRoom && ui.onlineRoom.isPublic
-            ? 'Public maçtan ayrılırsan yerine bot geçer ve ardışık terklerde bekleme cezası uygulanır.'
-            : 'Aktif online maçtan ayrılacaksın; yerine bot devam eder.')
-          : 'Aktif maç sonlandırılıp kurulum ekranına dönülecek.',
-        () => returnToSetup(false)
+            ? 'Hızlı maçtan ayrılırsan yerine bot geçer; tekrarında bekleme cezası uygulanır.'
+            : 'Maçtan ayrılırsan yerine bot devam eder.')
+          : 'Devam eden maç sonlandırılacak.',
+        () => returnToSetup(false),
+        ui.onlineMode ? 'Ayrıl' : 'Menüye Dön'
       );
       return;
     }
@@ -1237,10 +1298,11 @@
         ui.fanfareTimer = setTimeout(() => { ui.fanfareTimer = null; playSfx('win'); }, 260);
       }
       clearVictoryTimer();
+      const winDelay = (game.winningCells && game.winningCells.length > 0) ? 1150 : 480;
       ui.victoryModalTimer = setTimeout(() => {
         ui.victoryModalTimer = null;
         if (game && isGameEnded()) showVictoryModal();
-      }, 420);
+      }, winDelay);
       return;
     }
 
@@ -1354,6 +1416,7 @@
 
   // ==================== INTERACTIONS ====================
   function insertTokenAtCaret(tok) {
+    ui.lastInsertedIdx = ui.caretIndex;
     ui.tokens.splice(ui.caretIndex, 0, tok);
     ui.caretIndex++;
     renderDraft();
@@ -1389,13 +1452,24 @@
       return;
     }
 
-    // Non-eligible cell: toggle pinned target + show twin
+    // Non-eligible matching cell: shake + error cue; otherwise toggle pinned target + show twin
+    const isLockedMatch = Boolean(evalRes && evalRes.valid && game.board[r][c].value === evalRes.value);
+    if (isLockedMatch) {
+      const btn = ui.boardCells[r] && ui.boardCells[r][c];
+      if (btn) {
+        btn.classList.remove('tile-locked-shake');
+        void btn.offsetWidth;
+        btn.classList.add('tile-locked-shake');
+      }
+      playSfx('error');
+    } else {
+      playSfx('cardTap');
+    }
     if (ui.pinnedTarget && ui.pinnedTarget.r === r && ui.pinnedTarget.c === c) {
       ui.pinnedTarget = null;
     } else {
       ui.pinnedTarget = { r, c, value: game.board[r][c].value };
     }
-    playSfx('cardTap');
     renderDraft();
   }
 
@@ -1693,6 +1767,7 @@
 
     $('reveal-hand-btn').addEventListener('click', () => {
       ui.privacyActive = false;
+      ui.forceHandFlip = true;
       renderTurnState();
       startTimerLoop();
     });
@@ -1963,7 +2038,7 @@
         renderEvalStatus(evalRes, 0);
         return true;
       }
-      showOnlineError('Bağlantı yok — hamle gönderilemedi.');
+      showOnlineError('Bağlantı yok — tekrar dene.');
       return false;
     },
     submitSwap(cardIds) {
@@ -1972,7 +2047,7 @@
         renderHand();
         return true;
       }
-      showOnlineError('Bağlantı yok — kart değiştirme gönderilemedi.');
+      showOnlineError('Bağlantı yok — tekrar dene.');
       return false;
     },
     submitFastSwap(cardIds) {
@@ -1981,7 +2056,7 @@
         renderHand();
         return true;
       }
-      showOnlineError('Bağlantı yok — hızlı değiştirme gönderilemedi.');
+      showOnlineError('Bağlantı yok — tekrar dene.');
       return false;
     },
     submitFreeRedraw() {
@@ -2014,13 +2089,13 @@
   // Shared bridge for ui-render.js and ui-online.js (classic <script defer> modules)
   const App = window._MathGameApp = {
     E, Bot, Sfx, Tut, Online, $, setup, ui, onlineCfg, uiPrefs,
-    DIFF_LABELS, CB_SHAPES, BASE_DOC_TITLE,
+    DIFF_LABELS, CB_SHAPES, BASE_DOC_TITLE, UI_ICONS,
     getGame: () => game,
     setGame: (g) => { game = g; },
     isGameEnded, isSpectatorMode, getNumDrawCount, getOpDrawCount,
     getLocalHandPlayer, getCachedDeadStatus, getUsedCardIds, getParenState,
     getUiPhase, canHumanAct, canHumanBuild, escapeHtml, safeHexColor,
-    getPlayerShape, displayPlayerName, displayNameByIndex, renderSealBadges,
+    getPlayerShape, displayPlayerName, displayNameByIndex, renderSealBadges, renderInlineShield,
     openModal, closeModal, returnToSetup, blurIfPointerClick, handleCardClick,
     playSfx, playSfxPayload,
     clearBotTimer, stopTimerLoop, startTimerLoop, scheduleNextTimerTick,
@@ -2039,7 +2114,7 @@
   const stopDisconnectCountdownLoop = () => App.stopDisconnectCountdownLoop();
   const initBoardDOM = () => App.initBoardDOM();
   const updateHoverHint = (ev) => App.updateHoverHint(ev);
-  const renderExpressionBuilder = (ev) => App.renderExpressionBuilder(ev);
+  const renderExpressionBuilder = (ev, cnt) => App.renderExpressionBuilder(ev, cnt);
   const renderEvalStatus = (ev, cnt) => App.renderEvalStatus(ev, cnt);
   const renderHand = () => App.renderHand();
   const renderLog = () => App.renderLog();

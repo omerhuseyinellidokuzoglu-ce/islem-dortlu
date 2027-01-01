@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws: wss: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'none';">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#473122">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="İşlem Dörtlüsü">
@@ -29,20 +29,20 @@
           <img class="brand-badge-img" src="icons/icon-192.png" alt="İşlem Dörtlüsü" width="46" height="46">
           <div>
             <h1 class="setup-title">İşlem Dörtlüsü</h1>
-            <p class="setup-subtitle">İşlem kur, kareleri al, 4'lü sıra veya 2×2 ile kazan.</p>
+            <p class="setup-subtitle">İşlem kur, kare al; 4'lü sıra veya 2×2 yap.</p>
           </div>
         </div>
         <div class="setup-header-actions">
-          <button id="setup-tutorial-btn" class="btn btn-sm btn-accent-soft" type="button">🎓 Öğretici</button>
-          <button id="setup-rules-btn" class="btn btn-sm" type="button">? Kurallar</button>
-          <button id="setup-settings-btn" class="btn btn-sm icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
+          <button id="setup-tutorial-btn" class="btn btn-sm btn-accent-soft" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg> Öğretici</button>
+          <button id="setup-rules-btn" class="btn btn-sm" type="button">Kurallar</button>
+          <button id="setup-settings-btn" class="btn btn-sm icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
       </div>
 
       <div class="setup-section">
         <div id="mode-switch-group" class="segmented segmented-full mode-switch" role="tablist" aria-label="Oyun Modu">
-          <button class="seg-btn active" type="button" data-mode="offline" role="tab" aria-selected="true">🎮 Çevrimdışı</button>
-          <button class="seg-btn" type="button" data-mode="online" role="tab" aria-selected="false">🌐 Çevrimiçi</button>
+          <button class="seg-btn active" type="button" data-mode="offline" role="tab" aria-selected="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Çevrimdışı</button>
+          <button class="seg-btn" type="button" data-mode="online" role="tab" aria-selected="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg> Çevrimiçi</button>
         </div>
       </div>
 
@@ -51,9 +51,9 @@
         <span class="setup-label">Oyuncu Sayısı</span>
         <div class="setup-row-inline">
           <div id="player-count-group" class="segmented" role="group" aria-label="Oyuncu Sayısı">
-            <button class="seg-btn active" type="button" data-count="2" aria-pressed="true">2 Oyuncu</button>
-            <button class="seg-btn" type="button" data-count="3" aria-pressed="false">3 Oyuncu</button>
-            <button class="seg-btn" type="button" data-count="4" aria-pressed="false">4 Oyuncu</button>
+            <button class="seg-btn active" type="button" data-count="2" aria-pressed="true">2 Kişi</button>
+            <button class="seg-btn" type="button" data-count="3" aria-pressed="false">3 Kişi</button>
+            <button class="seg-btn" type="button" data-count="4" aria-pressed="false">4 Kişi</button>
           </div>
 
           <div id="team-mode-wrap" class="segmented hidden" role="group" aria-label="4 Oyuncu Modu">
@@ -87,7 +87,7 @@
           <button class="seg-btn" type="button" data-time="60" aria-pressed="false">60 sn</button>
           <button class="seg-btn" type="button" data-time="90" aria-pressed="false">90 sn</button>
         </div>
-        <p id="timer-setup-hint" class="team-hint timer-setup-hint hidden">Kişi başı +30 sn ek süre.</p>
+        <p id="timer-setup-hint" class="team-hint timer-setup-hint hidden">Her oyuncuya +30 sn ek süre.</p>
       </div>
 
       <div class="setup-section" id="privacy-row-wrap">
@@ -110,7 +110,7 @@
         <div class="online-profile-bar">
           <div class="online-name-wrap">
             <label class="setup-label online-inline-label" for="online-name-input">Takma Ad</label>
-            <input id="online-name-input" class="player-name-input online-name-input" type="text" maxlength="18" placeholder="Misafir">
+            <input id="online-name-input" class="player-name-input online-name-input" type="text" maxlength="18" placeholder="Oyuncu">
           </div>
           <span id="online-conn-badge" class="conn-badge offline">Çevrimdışı</span>
         </div>
@@ -124,11 +124,11 @@
             <span class="setup-label">Hızlı Maç</span>
             <div class="quick-match-grid">
               <button id="qm-1v1-btn" class="btn quick-match-btn" type="button">
-                <strong>⚡ 1v1</strong>
+                <strong><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 1v1</strong>
                 <span class="seg-sub">8×8 · 45 sn</span>
               </button>
               <button id="qm-4p-btn" class="btn quick-match-btn" type="button">
-                <strong>👥 4 Kişi</strong>
+                <strong><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 4 Kişi</strong>
                 <span class="seg-sub">10×10 · 60 sn</span>
               </button>
             </div>
@@ -156,10 +156,10 @@
                 <span class="online-cfg-lbl">Süre</span>
                 <div id="online-timer-group" class="segmented">
                   <button class="seg-btn" type="button" data-time="0" aria-pressed="false">∞</button>
-                  <button class="seg-btn" type="button" data-time="30" aria-pressed="false">30</button>
-                  <button class="seg-btn active" type="button" data-time="45" aria-pressed="true">45</button>
-                  <button class="seg-btn" type="button" data-time="60" aria-pressed="false">60</button>
-                  <button class="seg-btn" type="button" data-time="90" aria-pressed="false">90</button>
+                  <button class="seg-btn" type="button" data-time="30" aria-pressed="false">30 sn</button>
+                  <button class="seg-btn active" type="button" data-time="45" aria-pressed="true">45 sn</button>
+                  <button class="seg-btn" type="button" data-time="60" aria-pressed="false">60 sn</button>
+                  <button class="seg-btn" type="button" data-time="90" aria-pressed="false">90 sn</button>
                 </div>
               </div>
               <div class="online-cfg-item">
@@ -179,7 +179,7 @@
           </div>
 
           <div class="setup-section online-card-box">
-            <span class="setup-label">Oda Koduyla Katıl</span>
+            <span class="setup-label">Kodla Katıl</span>
             <div class="online-join-row">
               <input id="online-join-code-input" class="online-code-input" type="text" maxlength="6" placeholder="ABCDEF" autocomplete="off" spellcheck="false">
               <button id="online-join-room-btn" class="btn btn-primary" type="button">Katıl</button>
@@ -195,14 +195,14 @@
               <div id="lobby-code" class="lobby-code-text">------</div>
             </div>
             <div class="lobby-code-actions">
-              <button id="lobby-copy-link-btn" class="btn btn-sm btn-accent-soft" type="button">📋 Linki Kopyala</button>
+              <button id="lobby-copy-link-btn" class="btn btn-sm btn-accent-soft" type="button"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Daveti Kopyala</button>
               <button id="lobby-leave-btn" class="btn btn-sm" type="button">Ayrıl</button>
             </div>
           </div>
           <div id="lobby-meta" class="lobby-meta"></div>
           <div id="lobby-seats" class="lobby-seats"></div>
           <div id="lobby-host-bot-bar" class="lobby-bot-bar hidden">
-            <span class="bot-diff-label">Boş koltuk:</span>
+            <span class="bot-diff-label">Bot ekle:</span>
             <button id="lobby-add-easy-btn" class="diff-pill" type="button">+ Kolay Bot</button>
             <button id="lobby-add-med-btn" class="diff-pill" type="button">+ Orta Bot</button>
             <button id="lobby-add-hard-btn" class="diff-pill" type="button">+ Zor Bot</button>
@@ -223,7 +223,10 @@
   <div id="game-screen" class="game-screen hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <span class="topbar-title">İşlem Dörtlüsü</span>
+        <span class="topbar-brand">
+          <img class="topbar-brand-img" src="icons/icon-192.png" alt="" width="26" height="26">
+          <span class="topbar-title">İşlem Dörtlüsü</span>
+        </span>
         <div id="turn-pill" class="turn-pill">
           <span class="dot" id="turn-dot"></span>
           <span id="turn-text">Sıra: —</span>
@@ -235,13 +238,12 @@
         <span id="mode-tag" class="rule-tag hidden">2v2 Takım</span>
       </div>
       <div class="topbar-right">
-        <button id="deck-badge" class="btn btn-sm deck-badge-btn" type="button" title="Iskarta (oynanan) kart tablosunu aç">📊 <span class="btn-label-desktop">Sayı: 50 · Op: 34</span></button>
-        <button id="sound-toggle-btn" class="btn btn-sm icon-btn" type="button" aria-label="Ses efektlerini aç/kapat" aria-pressed="true" title="Ses Açık">🔊</button>
+        <button id="deck-badge" class="btn btn-sm deck-badge-btn" type="button" title="Kart takibini aç"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-3"/></svg> <span class="btn-label-desktop">50 · 34</span></button>
+        <button id="sound-toggle-btn" class="btn btn-sm btn-ghost icon-btn" type="button" aria-label="Ses efektlerini aç/kapat" aria-pressed="true" title="Ses Açık"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
         <button id="spectator-pause-btn" class="btn btn-sm hidden" type="button">⏸ <span class="btn-label-desktop">Duraklat</span></button>
-        <button id="game-tutorial-btn" class="btn btn-sm icon-btn" type="button" aria-label="Öğreticiyi aç" title="60 Saniyelik Öğretici">🎓</button>
-        <button id="game-settings-btn" class="btn btn-sm icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
-        <button id="game-rules-btn" class="btn btn-sm" type="button" aria-label="Kurallar">? <span class="btn-label-desktop">Kurallar</span></button>
-        <button id="back-to-setup-btn" class="btn btn-sm" type="button" aria-label="Kuruluma dön"><span class="btn-label-mobile">←</span><span class="btn-label-desktop">Kuruluma Dön</span></button>
+        <button id="game-rules-btn" class="btn btn-sm btn-ghost" type="button" aria-label="Kurallar" title="Kurallar"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span class="btn-label-desktop">Kurallar</span></button>
+        <button id="game-settings-btn" class="btn btn-sm btn-ghost icon-btn" type="button" aria-label="Ayarlar" title="Ayarlar"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button id="back-to-setup-btn" class="btn btn-sm" type="button" aria-label="Menüye dön"><span class="btn-label-mobile"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span><span class="btn-label-desktop">Menü</span></button>
       </div>
     </header>
 
@@ -250,44 +252,18 @@
     <main class="game-layout">
       <!-- BOARD PANEL -->
       <section class="board-panel" aria-label="Oyun Tahtası">
-        <div id="last-move-toast" class="last-move-toast" aria-live="polite">
-          <span class="toast-muted">Oyun başladı — ilk hamleni yap!</span>
-        </div>
-
-        <div id="board-wrap" class="board-wrap">
-          <div id="board-grid" class="board-grid"></div>
-        </div>
-
-        <div class="board-footer">
-          <div class="legend-row">
-            <span class="legend-item">
-              <span class="legend-swatch swatch-claim"></span>
-              Normal
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch swatch-seal"></span>
-              Mühürlü
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch swatch-steal"></span>
-              Çalma
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch swatch-match"></span>
-              Dolu Eşleşme
-            </span>
-            <span class="legend-item">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="#4b5563" aria-hidden="true">
-                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
-              </svg>
-              Tek
-              <svg class="legend-shield-gap" width="11" height="11" viewBox="0 0 24 24" fill="#ca8a04" aria-hidden="true">
-                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
-              </svg>
-              Kırılmaz
-            </span>
+        <div class="board-stage">
+          <div id="last-move-toast" class="last-move-toast" aria-live="polite">
+            <span class="toast-muted">İlk hamle bekleniyor</span>
           </div>
-          <div id="hover-hint" class="hover-hint"></div>
+
+          <div id="board-wrap" class="board-wrap">
+            <div id="board-grid" class="board-grid"></div>
+          </div>
+
+          <div class="board-footer">
+            <div id="hover-hint" class="hover-hint"></div>
+          </div>
         </div>
       </section>
 
@@ -305,10 +281,14 @@
         <!-- Scoped privacy wrapper covers ONLY builder + hand -->
         <div class="hand-dock-group">
           <div id="privacy-overlay" class="privacy-overlay hidden">
-            <div id="privacy-dot" class="victory-badge privacy-avatar">👤</div>
-            <h3 id="privacy-title">Sıra Oyuncu 2'de</h3>
-            <p>Hazır olduğunda dokun.</p>
-            <button id="reveal-hand-btn" class="btn btn-primary btn-lg" type="button">Kartları Göster</button>
+            <div class="privacy-head">
+              <span id="privacy-dot" class="privacy-avatar" aria-hidden="true"></span>
+              <div class="privacy-copy">
+                <h3 id="privacy-title">Sıra Oyuncu 2'de</h3>
+                <p>Hazır olduğunda dokun.</p>
+              </div>
+            </div>
+            <button id="reveal-hand-btn" class="btn btn-primary" type="button">Kartları Göster</button>
           </div>
 
           <!-- Expression Builder -->
@@ -316,7 +296,7 @@
             <div class="panel-header">
               <h2 class="panel-title">İşlem Alanı</h2>
               <div class="header-right-group">
-                <span id="paren-budget-label" class="paren-budget-label">Kalan: 3 çift</span>
+                <span id="paren-budget-label" class="paren-budget-label hidden"></span>
                 <button id="result-review-btn" class="btn btn-sm btn-primary hidden" type="button">Sonucu Gör</button>
               </div>
             </div>
@@ -332,10 +312,10 @@
               <div class="paren-btns">
                 <button id="btn-lparen" class="btn btn-sm paren-btn" type="button" aria-label="Parantez aç" title="İmlecin olduğu yere açılan parantez ekle">(</button>
                 <button id="btn-rparen" class="btn btn-sm paren-btn" type="button" aria-label="Parantez kapa" title="İmlecin olduğu yere kapanan parantez ekle">)</button>
-                <button id="btn-wrap-paren" class="btn btn-sm paren-btn wrap-btn" type="button" title="Tüm ifadeyi parantez içine al">(…) Sar</button>
+                <button id="btn-wrap-paren" class="btn btn-sm paren-btn wrap-btn" type="button" title="Tüm işlemi paranteze al">(…)</button>
               </div>
               <div class="expr-action-btns">
-                <button id="btn-backspace" class="btn btn-sm" type="button" title="Son öğeyi sil (Backspace)">← Sil</button>
+                <button id="btn-backspace" class="btn btn-sm icon-btn" type="button" aria-label="Sil" title="Son öğeyi sil (Backspace)"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
                 <button id="btn-clear" class="btn btn-sm" type="button" title="Temizle (Esc)">Temizle</button>
               </div>
             </div>
@@ -346,31 +326,25 @@
           <!-- Hand Tray -->
           <section class="panel" id="hand-panel">
             <div class="panel-header">
-              <h2 class="panel-title" id="hand-title">Elindeki Kartlar</h2>
-              <span class="kbd-hint">Klavye: 0–9 + − × ÷ ( )</span>
+              <h2 class="panel-title" id="hand-title">Kartların</h2>
             </div>
 
             <div id="dead-hand-banner" class="dead-hand-banner hidden" role="status" aria-live="polite">
-              <span id="dead-hand-text">⚡ Geçerli hamle yok — tur kaybetmeden tüm elini yenileyebilirsin.</span>
-              <button id="btn-free-redraw" class="btn btn-sm btn-primary" type="button">⚡ Tüm Eli Ücretsiz Yenile</button>
+              <span id="dead-hand-text"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Geçerli hamle yok — elini ücretsiz yenile.</span>
+              <button id="btn-free-redraw" class="btn btn-sm btn-primary" type="button">Eli Yenile</button>
             </div>
 
             <div id="swap-active-hint" class="swap-active-hint hidden">
-              Değiştireceğin kartları seç (tur geçer).
+              Değiştireceğin kartları seç · Tur geçer.
             </div>
 
-            <div class="hand-group">
-              <div class="hand-label"><span>Sayılar</span><span id="num-left-label">5/5</span></div>
-              <div id="hand-nums" class="card-row"></div>
-            </div>
-
-            <div class="hand-group">
-              <div class="hand-label"><span>Operatörler</span><span id="op-left-label">3/3</span></div>
-              <div id="hand-ops" class="card-row"></div>
+            <div class="hand-tray">
+              <div id="hand-nums" class="card-row" aria-label="Sayı kartları"></div>
+              <div id="hand-ops" class="card-row" aria-label="İşlem kartları"></div>
             </div>
 
             <div class="swap-bar">
-              <button id="btn-toggle-swap" class="btn btn-sm" type="button">↻ Kart Değiştir</button>
+              <button id="btn-toggle-swap" class="btn btn-sm" type="button"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg> Kart Değiştir</button>
               <div id="swap-actions" class="swap-actions hidden">
                 <button id="btn-swap-all" class="btn btn-sm" type="button">Tümü</button>
                 <button id="btn-swap-cancel" class="btn btn-sm" type="button">İptal</button>
@@ -410,17 +384,24 @@
         <h2 id="rules-title">Oyun Kuralları</h2>
         <button id="close-rules-btn" class="btn btn-sm btn-ghost" type="button">✕ Kapat</button>
       </div>
+      <div class="rules-tut-cta">
+        <button id="rules-tutorial-btn" class="btn btn-sm btn-accent-soft" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg> 60 sn Etkileşimli Öğreticiyi Aç</button>
+      </div>
       <ul class="rules-list">
-        <li><strong>Amaç:</strong> Kendi renginden (2v2'de takım renginden) <strong>4 kareyi</strong> yatay, dikey, çapraz olarak arka arkaya getir <strong>veya 2×2 kare oluştur</strong>.</li>
-        <li><strong>Tahta &amp; Desteler:</strong> <strong>8×8</strong> (2 kişi önerilen, 32 sayı×2) veya <strong>10×10</strong> (3–4 kişi önerilen, 50 sayı×2). Tahtalar bol bölenli bileşik sayılar ile seçilmiş asal sayıların karışımından oluşur; merkezdeki <strong>2×2 dört kare</strong> her zaman bileşik sayılardan (<strong>12–48</strong>) seçilir. Her oyuncuda <strong>5 sayı + 3 operatör</strong> bulunur; sayı destesi <strong>1–10 (60 kart)</strong>, operatör destesi <strong>+13, −10, ×12, ÷5 (40 kart)</strong> içerir.</li>
-        <li><strong>Geçerli İşlem &amp; Ara Kesirler:</strong> En az <strong>2 sayı ve 1 operatör</strong> kullanmalısın. Sonuç pozitif tam sayı olmalıdır. <strong>Ara adımlarda kesir ve negatif sayılar serbesttir</strong> (ör. <code>3 ÷ 2 × 4 = 6</code>, <code>7 ÷ 3 × 6 = 14</code> veya <code>6 ÷ (4 ÷ 8) = 12</code>).</li>
-        <li><strong>Gereksiz Parantez &amp; Etkisiz İşlem Yasak:</strong> Kişi başı <strong>3 çift</strong> parantez hakkıyla başlanır (tavan <strong>3</strong>). Eksik parantezin varken <strong>parantezsiz 3 operatörlü (4 sayılı)</strong> geçerli bir kare alma hamlesi yaptığında <strong>+1 parantez</strong> kazanırsın. Kaldırıldığında sonucu değiştirmeyen parantez (ör. <code>(3 × 4) + 2</code>) kabul edilmez. Ayrıca 2+ operatörlü işlemlerde <code>× 1</code>, <code>÷ 1</code>, <code>(5 − 5)</code> veya birbirini sıfırlayan terimler (ör. <code>6 × 2 + 5 − 5</code>) yasaktır.</li>
-        <li><strong>Parantez = Mühür (0 → 1 → 2):</strong> Rakibin karesini çalmak için üzerindeki mühürden <strong>daha fazla gerekli parantez</strong> gerekir: <em>açık (0)</em> → <strong>1+ parantez</strong>; <em>tek mühür (1 beyaz kalkan)</em> → <strong>2 parantez</strong>; <em>çift mühür (2 altın kalkan)</em> → <strong>kırılmaz</strong>. Boş kareler de harcadığın parantez kadar mühürlenir.</li>
-        <li><strong>2v2 Takım Modu (4 Oyuncu):</strong> 1 &amp; 3. oyuncular <strong>Mavi Takım</strong>, 2 &amp; 4. oyuncular <strong>Kırmızı Takım</strong> olur. Takım arkadaşının karesi çalınamaz; ortak 4'lü dizilim kazandırır.</li>
-        <li><strong>Kart Değiştirme &amp; Oyun Sonu:</strong> Maç başına <strong>2 kez</strong> (turda en fazla 1) sıra kaybetmeden hızlı kart değiştirebilirsin. Hakların bitince işlem yapmadan tur geçerek kart değiştirebilirsin (önce yenileri çekilir, değiştirilenler çekme destesine geri karılır — ıskartaya gitmez). Elindeki kartlarla tahtada <strong>hiçbir geçerli hamle yoksa (ölü el)</strong>, tur kaybetmeden tek tıkla <strong>tüm elini ücretsiz yenileyebilirsin</strong> (tur başına en fazla 3 kez). Tahta dolsa bile parantezli çalma hamlesi kaldığı sürece oyun sürer. Üst üste 2 tam tur hiçbir kare alınamazsa en çok kareye (eşitlikte en çok mühürlü kareye) sahip taraf kazanır.</li>
+        <li><strong>Amaç:</strong> Yatay, dikey veya çapraz <strong>4'lü sıra</strong> ya da <strong>2×2 kare</strong> yap (2v2'de takım ortak kazanır).</li>
+        <li><strong>İşlem Kur:</strong> En az 2 sayı ve 1 işlem seç. Sonuç pozitif tam sayı olmalı; ara adımlarda kesir serbest (ör. <code>3 ÷ 2 × 4 = 6</code>). Sonucu değiştirmeyen parantez (ör. <code>(3 × 4) + 2</code>) ve etkisiz ekler (<code>×1</code>, <code>÷1</code>, <code>+5−5</code>) yasaktır.</li>
+        <li><strong>Parantez ve Mühür:</strong> Maça <strong>3 parantez</strong> hakkıyla başlarsın. Parantez kullandıkça karen mühürlenir ve rakibin karesini çalabilirsin: <strong>1 parantez</strong> açık kareyi çalar (tek mühür), <strong>2 parantez</strong> tek mührü kırar (kırılmaz). Parantezsiz 3 işlemli hamle <strong>+1 parantez</strong> kazandırır.</li>
+        <li><strong>Kart Değiştir:</strong> Maçta <strong>2 kez</strong> sıra kaybetmeden hızlı değiştirebilirsin; sonrası tur geçirir. Geçerli hamle yoksa elini ücretsiz yenileyebilirsin (turda en fazla 3 kez).</li>
       </ul>
+      <div class="rules-visual-guide" aria-label="Renk ve mühür rehberi">
+        <span class="rules-guide-item"><span class="legend-swatch swatch-claim"></span> Alınabilir</span>
+        <span class="rules-guide-item"><span class="legend-swatch swatch-seal"></span> Mühürlü</span>
+        <span class="rules-guide-item"><span class="legend-swatch swatch-steal"></span> Çalma</span>
+        <span class="rules-guide-item"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9d1d9" stroke="#3b2d22" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fbf7ef"/></svg> Tek Mühür</span>
+        <span class="rules-guide-item"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#c9942a" stroke="#5c3b09" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91V2z" fill="#fff2b8"/></svg> Kırılmaz</span>
+      </div>
       <div class="rules-note">
-        <strong>Klavye &amp; İpuçları:</strong> Kartlara tıklamak yerine doğrudan klavyeden <code>(4+5)*8</code> yazabilirsin. İşlem alanında işlemin arasına dokunup istediğin yere parantez ekleyebilirsin. Tahtadaki herhangi bir kareye tıklayıp onu <strong>hedef</strong> olarak sabitleyebilir ve ikiz kopyasını görebilirsin.
+        <strong>İpucu:</strong> Klavyeden doğrudan <code>(4+5)*8</code> yazabilir, herhangi bir kareye tıklayıp hedef sabitleyebilirsin.
       </div>
     </div>
   </div>
@@ -435,10 +416,10 @@
       <div id="discard-summary" class="discard-summary"></div>
       <h3 class="tracker-section-title">Sayı Kartları (1–10)</h3>
       <div id="discard-nums-grid" class="tracker-grid tracker-nums"></div>
-      <h3 class="tracker-section-title">Operatör Kartları</h3>
+      <h3 class="tracker-section-title">İşlem Kartları</h3>
       <div id="discard-ops-grid" class="tracker-grid tracker-ops"></div>
       <div class="rules-note">
-        Yalnızca oynanarak açığa çıkan kartlar sayılır. <strong>Kalan</strong> sayısı çekme destesi + oyuncuların ellerindeki toplamı gösterir (kapalı takaslar desteye geri karılır; deste bittiğinde tablo sıfırlanır).
+        Yalnızca oynanan kartlar düşülür. <strong>Kalan</strong> sayısı deste + ellerdeki toplamı gösterir.
       </div>
     </div>
   </div>
@@ -484,7 +465,7 @@
         <p class="muted-hint">Kişisel veri toplanmaz; yalnızca cihaz içi tercihler ve çevrimiçi misafir kimliği saklanır.</p>
         <div class="settings-footer-actions">
           <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Gizlilik Politikası ↗</a>
-          <button id="setting-reset-data-btn" class="btn btn-sm btn-warn" type="button">Tüm Yerel Verileri Sıfırla</button>
+          <button id="setting-reset-data-btn" class="btn btn-sm btn-danger-outline" type="button">Verileri Sıfırla</button>
         </div>
       </div>
     </div>
@@ -499,7 +480,7 @@
       <p id="confirm-message" class="confirm-message"></p>
       <div class="victory-actions">
         <button id="confirm-cancel-btn" class="btn" type="button">Vazgeç</button>
-        <button id="confirm-ok-btn" class="btn btn-warn" type="button">Evet, Onayla</button>
+        <button id="confirm-ok-btn" class="btn btn-warn" type="button">Onayla</button>
       </div>
     </div>
   </div>
@@ -521,17 +502,17 @@
   <!-- VICTORY / DRAW MODAL -->
   <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
     <div class="modal-card victory-center">
-      <div id="victory-badge" class="victory-badge">🏆</div>
+      <div id="victory-badge" class="victory-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
       <h2 id="victory-title">Tebrikler!</h2>
       <p id="victory-subtitle">4 karelik seri tamamlandı.</p>
       <div id="victory-stats" class="victory-stats"></div>
       <div class="victory-actions">
         <button id="victory-inspect-btn" class="btn" type="button">Tahtayı İncele</button>
         <button id="victory-rematch-btn" class="btn btn-primary" type="button">Tekrar Oyna</button>
-        <button id="victory-setup-btn" class="btn" type="button">Kuruluma Dön</button>
+        <button id="victory-setup-btn" class="btn" type="button">Ana Menü</button>
       </div>
     </div>
   </div>
-  <div id="app-exit-toast" class="app-exit-toast hidden" role="status" aria-live="polite">Çıkmak için tekrar geri basın</div>
+  <div id="app-exit-toast" class="app-exit-toast hidden" role="status" aria-live="polite">Çıkmak için tekrar geri bas</div>
 </body>
 </html>
