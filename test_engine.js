@@ -363,6 +363,57 @@ test('shared domain helpers & secret serializer', () => {
   assert.equal(v0.players[1].handNums, undefined);
 });
 
+test('applyFastSwapMove: 2/game, max 1/turn, no turn advance, draw-pile return & serializer', () => {
+  const g = E.createGame({
+    size: 8,
+    players: [{ name: 'A' }, { name: 'B' }]
+  }, mulberry32(23));
+  assert.equal(g.initialFastSwaps, 2);
+  assert.equal(g.players[0].fastSwapsLeft, 2);
+  assert.equal(g.usedFastSwapThisTurn, false);
+
+  const initDraw = g.numDraw.length;
+  const fs1 = E.applyFastSwapMove(g, [g.players[0].handNums[0].id, g.players[0].handNums[1].id]);
+  assert.equal(fs1.ok, true);
+  assert.equal(fs1.fastSwapsLeft, 1);
+  assert.equal(g.players[0].fastSwapsLeft, 1);
+  assert.equal(g.usedFastSwapThisTurn, true);
+  assert.equal(g.currentPlayerIndex, 0);
+  assert.equal(g.turnNumber, 1);
+  assert.equal(g.consecutiveSwaps, 0);
+  assert.equal(g.numDiscard.length, 0);
+  assert.equal(g.numDraw.length, initDraw);
+
+  // Second fast swap in same turn must be rejected
+  const fsSameTurn = E.applyFastSwapMove(g, [g.players[0].handNums[0].id]);
+  assert.equal(fsSameTurn.ok, false);
+  assert.equal(fsSameTurn.reason, 'already_used_this_turn');
+
+  // Serializer exposes fast swap state
+  const v0 = E.serializeStateForPlayer(g, 0);
+  assert.equal(v0.initialFastSwaps, 2);
+  assert.equal(v0.usedFastSwapThisTurn, true);
+  assert.equal(v0.players[0].fastSwapsLeft, 1);
+
+  // Advance turn twice via normal swaps -> resets usedFastSwapThisTurn
+  assert.equal(E.applySwapMove(g, [g.players[0].handNums[0].id]).ok, true);
+  assert.equal(g.usedFastSwapThisTurn, false);
+  assert.equal(E.applySwapMove(g, [g.players[1].handNums[0].id]).ok, true);
+
+  // 2nd fast swap succeeds -> leaves 0
+  const fs2 = E.applyFastSwapMove(g, [g.players[0].handOps[0].id]);
+  assert.equal(fs2.ok, true);
+  assert.equal(g.players[0].fastSwapsLeft, 0);
+
+  // Advance back to P0 without triggering 4-swap stalemate -> 3rd fast swap rejected with no_fast_swaps
+  g.consecutiveSwaps = 0;
+  E.applySwapMove(g, [g.players[0].handNums[0].id]);
+  E.applySwapMove(g, [g.players[1].handNums[0].id]);
+  const fs3 = E.applyFastSwapMove(g, [g.players[0].handNums[0].id]);
+  assert.equal(fs3.ok, false);
+  assert.equal(fs3.reason, 'no_fast_swaps');
+});
+
 test('bot fuzz: 20 seeded full games across difficulties & modes (0 illegal moves)', () => {
   const configs = [
     { size: 8, teamMode: false, diffs: ['easy', 'easy'] },
@@ -381,17 +432,18 @@ test('bot fuzz: 20 seeded full games across difficulties & modes (0 illegal move
       players: cfg.diffs.map((d, idx) => ({ name: 'B' + (idx + 1), isBot: true, botDifficulty: d }))
     }, mulberry32((i + 1) * 7919));
 
-    for (let step = 0; step < 180 && !E.isGameEnded(g); step++) {
+    for (let step = 0; step < 220 && !E.isGameEnded(g); step++) {
       const p = g.players[g.currentPlayerIndex];
       const mv = Bot.chooseMove(g, p.botDifficulty);
       let res;
       if (mv.type === 'claim') res = E.applyClaimMove(g, mv.r, mv.c, mv.tokens);
       else if (mv.type === 'dead_redraw') res = E.applyFreeDeadHandRedraw(g);
+      else if (mv.type === 'fast_swap') res = E.applyFastSwapMove(g, mv.cardIds);
       else res = E.applySwapMove(g, mv.cardIds);
-      assert.equal(res.ok, true, `Illegal bot move on seed=${i} step=${step} diff=${p.botDifficulty}`);
+      assert.equal(res.ok, true, `Illegal bot move on seed=${i} step=${step} diff=${p.botDifficulty} type=${mv.type}`);
       totalMoves++;
     }
-    assert.equal(E.isGameEnded(g), true, `Game ${i} did not finish within 180 steps`);
+    assert.equal(E.isGameEnded(g), true, `Game ${i} did not finish within 220 steps`);
   }
   assert.ok(totalMoves > 200);
 });

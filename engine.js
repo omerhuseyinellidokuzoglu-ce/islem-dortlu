@@ -43,6 +43,7 @@
   const HAND_OPERATOR_COUNT = 3;
   const INITIAL_PARENS = 3;
   const MAX_PARENS = 3;
+  const INITIAL_FAST_SWAPS = 2;
   const MAX_FREE_REDRAWS_PER_TURN = 3;
   const INITIAL_TIME_BANK_MS = 30000;
   const MAX_CONSECUTIVE_TIMEOUTS = 3;
@@ -1004,6 +1005,7 @@
       privacyCurtain: Boolean(config.privacyCurtain),
       initialParens: INITIAL_PARENS,
       maxParens: MAX_PARENS,
+      initialFastSwaps: INITIAL_FAST_SWAPS,
       board: generateBoard(size, rng),
       numDraw: buildNumberDeck(nextId, rng),
       numDiscard: [],
@@ -1020,6 +1022,7 @@
       turnNumber: 1,
       consecutiveSwaps: 0,
       freeRedrawsThisTurn: 0,
+      usedFastSwapThisTurn: false,
       turnTimeLimit: (typeof config.turnTimeLimit === 'number' && Number.isInteger(config.turnTimeLimit) && TURN_TIME_OPTIONS.indexOf(config.turnTimeLimit) !== -1)
         ? config.turnTimeLimit
         : 0,
@@ -1056,6 +1059,7 @@
         parensLeft: INITIAL_PARENS,
         parensSpent: 0,
         parensEarned: 0,
+        fastSwapsLeft: INITIAL_FAST_SWAPS,
         claimedCount: 0,
         sealedCount: 0,
         timeBankMs: INITIAL_TIME_BANK_MS,
@@ -1377,12 +1381,11 @@
     state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
     state.turnNumber++;
     state.freeRedrawsThisTurn = 0;
+    state.usedFastSwapThisTurn = false;
     return { ok: true, ended: false, isSteal, sealed: info.willSeal, sealLevel: info.newSealLevel, earnedParen };
   }
 
-  function applySwapMove(state, cardIds) {
-    if (isGameEnded(state)) return { ok: false };
-    const player = state.players[state.currentPlayerIndex];
+  function executeSwapCards(state, player, cardIds) {
     const maxCards = player.handNums.length + player.handOps.length;
     if (!Array.isArray(cardIds) || cardIds.length === 0 || cardIds.length > maxCards) {
       return { ok: false, reason: 'invalid_swap_cards' };
@@ -1417,7 +1420,7 @@
       else keptOps.push(c);
     }
 
-    if (removedNums.length + removedOps.length === 0) return { ok: false };
+    if (removedNums.length + removedOps.length === 0) return { ok: false, reason: 'invalid_swap_cards' };
 
     player.handNums = keptNums;
     player.handOps = keptOps;
@@ -1436,6 +1439,15 @@
     }
     ensureNonEmptyDraw(state, flags);
 
+    return { ok: true, removedNums, removedOps, flags };
+  }
+
+  function applySwapMove(state, cardIds) {
+    if (isGameEnded(state)) return { ok: false };
+    const player = state.players[state.currentPlayerIndex];
+    const ex = executeSwapCards(state, player, cardIds);
+    if (!ex.ok) return ex;
+
     state.consecutiveSwaps++;
     player.consecutiveTimeouts = 0;
 
@@ -1446,10 +1458,10 @@
       playerName: player.name,
       playerColor: player.color.hex,
       type: 'swap',
-      numCount: removedNums.length,
-      opCount: removedOps.length
+      numCount: ex.removedNums.length,
+      opCount: ex.removedOps.length
     });
-    pushReshuffleLog(state, flags);
+    pushReshuffleLog(state, ex.flags);
 
     // 2 consecutive full rounds with no board moves -> end by cell/seal tiebreaker
     if (state.consecutiveSwaps >= state.players.length * 2) {
@@ -1460,7 +1472,38 @@
     state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
     state.turnNumber++;
     state.freeRedrawsThisTurn = 0;
+    state.usedFastSwapThisTurn = false;
     return { ok: true, ended: false };
+  }
+
+  function applyFastSwapMove(state, cardIds) {
+    if (isGameEnded(state)) return { ok: false, reason: 'game_ended' };
+    if (state.usedFastSwapThisTurn) return { ok: false, reason: 'already_used_this_turn' };
+    const player = state.players[state.currentPlayerIndex];
+    if ((player.fastSwapsLeft || 0) <= 0) return { ok: false, reason: 'no_fast_swaps' };
+
+    const ex = executeSwapCards(state, player, cardIds);
+    if (!ex.ok) return ex;
+
+    player.fastSwapsLeft--;
+    state.usedFastSwapThisTurn = true;
+    player.consecutiveTimeouts = 0;
+
+    pushMoveLog(state, {
+      turn: state.turnNumber,
+      playerIndex: player.index,
+      teamId: player.teamId,
+      playerName: player.name,
+      playerColor: player.color.hex,
+      type: 'fast_swap',
+      numCount: ex.removedNums.length,
+      opCount: ex.removedOps.length,
+      fastSwapsLeft: player.fastSwapsLeft
+    });
+    pushReshuffleLog(state, ex.flags);
+
+    const nextStatus = getDeadHandStatus(state);
+    return { ok: true, fastSwap: true, fastSwapsLeft: player.fastSwapsLeft, nextStatus };
   }
 
   function getEffectiveTurnLimitSec(state, player) {
@@ -1524,6 +1567,7 @@
       state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
       state.turnNumber++;
       state.freeRedrawsThisTurn = 0;
+      state.usedFastSwapThisTurn = false;
       return { ok: true, ended: false, botTakeover: true, timedOutPlayerIndex: player.index };
     }
 
@@ -1550,6 +1594,7 @@
     state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
     state.turnNumber++;
     state.freeRedrawsThisTurn = 0;
+    state.usedFastSwapThisTurn = false;
     return { ok: true, ended: false, timeoutCount: player.consecutiveTimeouts, nextLimitSec, timedOutPlayerIndex: player.index };
   }
 
@@ -1856,6 +1901,7 @@
       privacyCurtain: state.privacyCurtain,
       initialParens: state.initialParens,
       maxParens: state.maxParens,
+      initialFastSwaps: state.initialFastSwaps,
       board: state.board.map(row => row.map(cell => ({
         value: cell.value,
         owner: cell.owner,
@@ -1879,6 +1925,7 @@
           parensLeft: p.parensLeft,
           parensSpent: p.parensSpent,
           parensEarned: p.parensEarned,
+          fastSwapsLeft: p.fastSwapsLeft,
           claimedCount: p.claimedCount,
           sealedCount: p.sealedCount,
           timeBankMs: p.timeBankMs,
@@ -1896,6 +1943,7 @@
       turnNumber: state.turnNumber,
       consecutiveSwaps: state.consecutiveSwaps,
       freeRedrawsThisTurn: state.freeRedrawsThisTurn,
+      usedFastSwapThisTurn: Boolean(state.usedFastSwapThisTurn),
       turnTimeLimit: state.turnTimeLimit,
       timeBankInitialMs: state.timeBankInitialMs,
       winner: state.winner,
@@ -1921,6 +1969,7 @@
     HAND_OPERATOR_COUNT,
     INITIAL_PARENS,
     MAX_PARENS,
+    INITIAL_FAST_SWAPS,
     MAX_FREE_REDRAWS_PER_TURN,
     INITIAL_TIME_BANK_MS,
     MAX_CONSECUTIVE_TIMEOUTS,
@@ -1948,6 +1997,7 @@
     getCellClaimInfo,
     applyClaimMove,
     applySwapMove,
+    applyFastSwapMove,
     getEffectiveTurnLimitSec,
     applyTimeoutMove,
     collectPlayerTargetSets,

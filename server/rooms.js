@@ -430,6 +430,7 @@ function createRoomManager(config) {
       currentPlayerIndex: activeIdx,
       consecutiveSwaps: g.consecutiveSwaps,
       freeRedrawsThisTurn: g.freeRedrawsThisTurn,
+      usedFastSwapThisTurn: Boolean(g.usedFastSwapThisTurn),
       lastMoveCell: g.lastMoveCell ? { r: g.lastMoveCell.r, c: g.lastMoveCell.c } : null,
       changedCell: opts.changedCell || null,
       numDrawCount: g.numDraw.length,
@@ -442,6 +443,7 @@ function createRoomManager(config) {
         parensLeft: p.parensLeft,
         parensSpent: p.parensSpent,
         parensEarned: p.parensEarned,
+        fastSwapsLeft: p.fastSwapsLeft,
         handNumCount: p.handNums.length,
         handOpCount: p.handOps.length,
         timeBankMs: p.timeBankMs,
@@ -738,6 +740,20 @@ function createRoomManager(config) {
         if (res.ok) {
           room.lastActivityTs = Date.now();
           broadcastMoveDelta(room, { actorIndex, changedCell: null, newLogEntries: collectNewLogs(room.game, prevTopLog), sfx: 'swap' });
+          maybeScheduleBotTurn(room);
+          return;
+        }
+      } else if (move.type === 'fast_swap') {
+        res = E.applyFastSwapMove(room.game, move.cardIds);
+        if (res.ok) {
+          room.lastActivityTs = Date.now();
+          broadcastMoveDelta(room, {
+            actorIndex,
+            changedCell: null,
+            newLogEntries: collectNewLogs(room.game, prevTopLog),
+            sfx: 'swap',
+            precomputedDeadStatus: res.nextStatus
+          });
           maybeScheduleBotTurn(room);
           return;
         }
@@ -1240,6 +1256,26 @@ function createRoomManager(config) {
         broadcastMoveDelta(room, { actorIndex, changedCell: null, newLogEntries, sfx: 'swap' });
         maybeScheduleBotTurn(room);
       }
+    },
+
+    fast_swap(ws, session, msg, room, seat) {
+      if (!requireActiveTurn(ws, room, seat)) return;
+      const actorIndex = seat.index;
+      const prevTopLog = room.game.moveLog[0] || null;
+      const res = E.applyFastSwapMove(room.game, msg.cardIds);
+      if (!res.ok) return sendError(ws, res.reason || 'invalid_fast_swap', 'Hızlı kart değiştirme kullanılamaz.');
+      room.lastActivityTs = Date.now();
+      if (room.game.turnTimeLimit > 0 && room.turnRemainingMs < 10000) {
+        room.turnRemainingMs = 10000;
+        room.lastTimerTickTs = Date.now();
+      }
+      broadcastMoveDelta(room, {
+        actorIndex,
+        changedCell: null,
+        newLogEntries: collectNewLogs(room.game, prevTopLog),
+        sfx: 'swap',
+        precomputedDeadStatus: res.nextStatus
+      });
     },
 
     free_redraw(ws, session, msg, room, seat) {

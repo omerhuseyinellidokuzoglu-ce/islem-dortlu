@@ -442,6 +442,7 @@
     },
     sendClaim: (r, c, tokens) => sendRaw({ type: 'claim_move', r, c, tokens }),
     sendSwap: (cardIds) => sendRaw({ type: 'swap_move', cardIds }),
+    sendFastSwap: (cardIds) => sendRaw({ type: 'fast_swap', cardIds }),
     sendFreeRedraw: () => sendRaw({ type: 'free_redraw' }),
     sendRematch: () => sendRaw({ type: 'rematch' }),
     sendEmote: (emoteId) => sendRaw({ type: 'emote', emoteId })

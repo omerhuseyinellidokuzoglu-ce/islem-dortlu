@@ -14,7 +14,10 @@
       parenPenalty: 260,
       lastParenReserve: 0,
       earnBonusZero: 80,
-      earnBonusLow: 40
+      earnBonusLow: 40,
+      open3Pen: 0,
+      seal1_3Pen: 0,
+      fastSwapMode: 'fallback'
     },
     medium: {
       maxOps: 3,
@@ -25,7 +28,10 @@
       parenPenalty: 175,
       lastParenReserve: 0,
       earnBonusZero: 260,
-      earnBonusLow: 140
+      earnBonusLow: 140,
+      open3Pen: 900,
+      seal1_3Pen: 0,
+      fastSwapMode: 'def_junk'
     },
     hard: {
       maxOps: 3,
@@ -36,7 +42,10 @@
       parenPenalty: 155,
       lastParenReserve: 220,
       earnBonusZero: 320,
-      earnBonusLow: 170
+      earnBonusLow: 170,
+      open3Pen: 1800,
+      seal1_3Pen: 350,
+      fastSwapMode: 'full'
     }
   };
 
@@ -118,60 +127,95 @@
 
   // Zero-allocation seal-aware & team-aware scoring for any 4-cell window (line or 2×2 square).
   // Records the single empty cell key (r * size + c) into threatOut when window is a 3-of-4 threat.
-  function scoreFourCells4(c0, c1, c2, c3, k0, k1, k2, k3, teamId, overrideCell, overrideTeam, threatScale, threatOut) {
+  // Also scores stealable mixed full 4-cell windows where an opponent has 3 cells and the 4th blocker cell can be stolen.
+  function scoreFourCells4(c0, c1, c2, c3, k0, k1, k2, k3, teamId, overrideCell, overrideTeam, overrideSeal, teamParens, profile, threatOut) {
     let my = 0;
-    let oppTeam = -1;
-    let opp = 0;
-    let oppSealed = 0;
-    let mixed = false;
+    let empty = 0;
     let emptyKey = -1;
+    let t0 = -1, n0 = 0, s0 = 0;
+    let t1 = -1, n1 = 0;
+    let blockerSealForT0 = 0;
+    let blockerSealForT1 = 0;
+    let distinctOppTeams = 0;
 
     const hasOverride = overrideCell !== null && overrideCell !== undefined;
     for (let s = 0; s < 4; s++) {
       const cell = s === 0 ? c0 : (s === 1 ? c1 : (s === 2 ? c2 : c3));
       const isOverridden = hasOverride && cell === overrideCell;
       const o = isOverridden ? overrideTeam : cell.ownerTeam;
-      const sl = isOverridden ? 0 : (cell.sealLevel || 0);
-      if (o === teamId) {
-        my++;
-      } else if (o !== null) {
-        if (oppTeam === -1 || oppTeam === o) {
-          oppTeam = o;
-          opp++;
-          if (sl >= 1) oppSealed++;
-        } else {
-          mixed = true;
-        }
-      } else {
+      const sl = isOverridden ? overrideSeal : (cell.sealLevel || 0);
+      if (o === null) {
+        empty++;
         emptyKey = s === 0 ? k0 : (s === 1 ? k1 : (s === 2 ? k2 : k3));
+      } else if (o === teamId) {
+        my++;
+        blockerSealForT0 = sl;
+        blockerSealForT1 = sl;
+      } else {
+        if (t0 === -1 || t0 === o) {
+          if (t0 === -1) distinctOppTeams++;
+          t0 = o;
+          n0++;
+          if (sl >= 1) s0++;
+          blockerSealForT1 = sl;
+        } else if (t1 === -1 || t1 === o) {
+          if (t1 === -1) distinctOppTeams++;
+          t1 = o;
+          n1++;
+          blockerSealForT0 = sl;
+        } else {
+          distinctOppTeams++;
+        }
       }
     }
 
+    const oppTotal = 4 - my - empty;
     if (threatOut) {
-      threatOut.threatKey = (!mixed && opp === 0 && my === 3) ? emptyKey : -1;
+      threatOut.threatKey = (oppTotal === 0 && my === 3) ? emptyKey : -1;
     }
 
-    if (mixed) return 0;
-    if (opp === 0) {
+    const scale = (profile && profile.threatScale !== undefined) ? profile.threatScale : 1.0;
+
+    if (oppTotal === 0) {
       if (my === 4) return 1000000;
       if (my === 3) return 950;
       if (my === 2) return 110;
       if (my === 1) return 14;
       return 0;
     }
-    if (my === 0) {
-      const sealMult = oppSealed > 0 ? 1.15 : 1.0;
-      const scale = threatScale !== undefined ? threatScale : 1.0;
-      if (opp === 4) return Math.round(-1200000 * scale);
-      if (opp === 3) return Math.round(-15000 * sealMult * scale);
-      if (opp === 2) return Math.round(-220 * sealMult * scale);
-      if (opp === 1) return Math.round(-10 * scale);
+
+    if (my === 0 && distinctOppTeams === 1) {
+      const sealMult = s0 > 0 ? 1.15 : 1.0;
+      if (n0 === 4) return Math.round(-1200000 * scale);
+      if (n0 === 3) return Math.round(-15000 * sealMult * scale);
+      if (n0 === 2) return Math.round(-220 * sealMult * scale);
+      if (n0 === 1) return Math.round(-10 * scale);
       return 0;
+    }
+
+    if (empty === 0 && profile && teamParens && (profile.open3Pen > 0 || profile.seal1_3Pen > 0)) {
+      if (n0 === 3) {
+        const oppP = teamParens[t0] || 0;
+        if (blockerSealForT0 === 0 && oppP >= 1 && profile.open3Pen > 0) {
+          return Math.round(-profile.open3Pen * scale);
+        }
+        if (blockerSealForT0 === 1 && oppP >= 2 && profile.seal1_3Pen > 0) {
+          return Math.round(-profile.seal1_3Pen * scale);
+        }
+      } else if (n1 === 3) {
+        const oppP = teamParens[t1] || 0;
+        if (blockerSealForT1 === 0 && oppP >= 1 && profile.open3Pen > 0) {
+          return Math.round(-profile.open3Pen * scale);
+        }
+        if (blockerSealForT1 === 1 && oppP >= 2 && profile.seal1_3Pen > 0) {
+          return Math.round(-profile.seal1_3Pen * scale);
+        }
+      }
     }
     return 0;
   }
 
-  function scoreWindow(board, size, r0, c0, dr, dc, teamId, overrideCell, overrideTeam, threatScale, threatOut) {
+  function scoreWindow(board, size, r0, c0, dr, dc, teamId, overrideCell, overrideTeam, overrideSeal, teamParens, profile, threatOut) {
     return scoreFourCells4(
       board[r0][c0],
       board[r0 + dr][c0 + dc],
@@ -184,12 +228,14 @@
       teamId,
       overrideCell,
       overrideTeam,
-      threatScale,
+      overrideSeal,
+      teamParens,
+      profile,
       threatOut
     );
   }
 
-  function scoreSquare2x2(board, size, r0, c0, teamId, overrideCell, overrideTeam, threatScale, threatOut) {
+  function scoreSquare2x2(board, size, r0, c0, teamId, overrideCell, overrideTeam, overrideSeal, teamParens, profile, threatOut) {
     return scoreFourCells4(
       board[r0][c0],
       board[r0][c0 + 1],
@@ -202,7 +248,9 @@
       teamId,
       overrideCell,
       overrideTeam,
-      threatScale,
+      overrideSeal,
+      teamParens,
+      profile,
       threatOut
     );
   }
@@ -211,10 +259,9 @@
   const _beforeOut = { threatKey: -1 };
   const _afterOut = { threatKey: -1 };
 
-  function evaluatePlacementDelta(board, size, r, c, teamId, profile) {
+  function evaluatePlacementDelta(board, size, r, c, teamId, newSealLevel, teamParens, profile) {
     let delta = 0;
     const targetCell = board[r][c];
-    const threatScale = profile.threatScale;
     const checkFork = profile.forkBonus > 0;
     const threatKeys = checkFork ? _threatKeys : null;
     if (checkFork) threatKeys.clear();
@@ -230,8 +277,8 @@
           continue;
         }
 
-        const before = scoreWindow(board, size, r0, c0, dr, dc, teamId, null, null, threatScale, beforeOut);
-        const after = scoreWindow(board, size, r0, c0, dr, dc, teamId, targetCell, teamId, threatScale, afterOut);
+        const before = scoreWindow(board, size, r0, c0, dr, dc, teamId, null, null, 0, teamParens, profile, beforeOut);
+        const after = scoreWindow(board, size, r0, c0, dr, dc, teamId, targetCell, teamId, newSealLevel, teamParens, profile, afterOut);
         if (checkFork && afterOut.threatKey !== -1 && beforeOut.threatKey === -1) {
           threatKeys.add(afterOut.threatKey);
         }
@@ -245,8 +292,8 @@
       for (let dc = -1; dc <= 0; dc++) {
         const r0 = r + dr, c0 = c + dc;
         if (r0 < 0 || r0 + 1 >= size || c0 < 0 || c0 + 1 >= size) continue;
-        const before = scoreSquare2x2(board, size, r0, c0, teamId, null, null, threatScale, beforeOut);
-        const after = scoreSquare2x2(board, size, r0, c0, teamId, targetCell, teamId, threatScale, afterOut);
+        const before = scoreSquare2x2(board, size, r0, c0, teamId, null, null, 0, teamParens, profile, beforeOut);
+        const after = scoreSquare2x2(board, size, r0, c0, teamId, targetCell, teamId, newSealLevel, teamParens, profile, afterOut);
         if (checkFork && afterOut.threatKey !== -1 && beforeOut.threatKey === -1) {
           threatKeys.add(afterOut.threatKey);
         }
@@ -258,6 +305,94 @@
       delta += profile.forkBonus;
     }
     return delta;
+  }
+
+  function scanBoardEmptyThreats(state, myTeam) {
+    const b = state.board;
+    const sz = state.size;
+    let hasOwnWinTarget = false;
+    let hasOppWinThreat = false;
+
+    function check4(c0, c1, c2, c3) {
+      let my = 0, empty = 0, oppT = -1, oppC = 0, mixed = false;
+      for (let i = 0; i < 4; i++) {
+        const cell = i === 0 ? c0 : (i === 1 ? c1 : (i === 2 ? c2 : c3));
+        const o = cell.ownerTeam;
+        if (o === null) empty++;
+        else if (o === myTeam) my++;
+        else {
+          if (oppT === -1 || oppT === o) { oppT = o; oppC++; }
+          else mixed = true;
+        }
+      }
+      if (empty === 1 && !mixed) {
+        if (my === 3 && oppC === 0) hasOwnWinTarget = true;
+        if (oppC === 3 && my === 0) hasOppWinThreat = true;
+      }
+    }
+
+    for (let r = 0; r < sz; r++) {
+      for (let c = 0; c < sz; c++) {
+        for (let d = 0; d < DIRS.length; d++) {
+          const dr = DIRS[d][0], dc = DIRS[d][1];
+          const r3 = r + dr * 3, c3 = c + dc * 3;
+          if (r3 >= 0 && r3 < sz && c3 >= 0 && c3 < sz) {
+            check4(b[r][c], b[r + dr][c + dc], b[r + dr * 2][c + dc * 2], b[r3][c3]);
+          }
+        }
+        if (r + 1 < sz && c + 1 < sz) {
+          check4(b[r][c], b[r][c + 1], b[r + 1][c], b[r + 1][c + 1]);
+        }
+        if (hasOwnWinTarget && hasOppWinThreat) return { hasOwnWinTarget, hasOppWinThreat };
+      }
+    }
+    return { hasOwnWinTarget, hasOppWinThreat };
+  }
+
+  function isHandJunk(player) {
+    let divs = 0, subs = 0, ones = 0, extremes = 0;
+    for (let i = 0; i < player.handOps.length; i++) {
+      const v = player.handOps[i].value;
+      if (v === '/') divs++;
+      else if (v === '-') subs++;
+    }
+    for (let i = 0; i < player.handNums.length; i++) {
+      const v = player.handNums[i].value;
+      if (v === 1) ones++;
+      if (v === 1 || v >= 9) extremes++;
+    }
+    return (divs >= 2) || (divs + subs === 3) || (ones >= 2 && divs >= 1) || (extremes >= 4);
+  }
+
+  function pickFastSwapCards(player, reason) {
+    const ids = [];
+    if (reason === 'defense' || reason === 'offense') {
+      const ops = player.handOps.slice();
+      const nums = player.handNums.slice();
+      const opRank = { '/': 0, '-': 1, '+': 2, '*': 3 };
+      ops.sort((a, b) => (opRank[a.value] || 0) - (opRank[b.value] || 0));
+      const numScore = (v) => (v === 1 ? 0 : v === 10 ? 1 : v >= 8 ? 2 : v === 7 ? 3 : 5);
+      nums.sort((a, b) => numScore(a.value) - numScore(b.value));
+      for (let i = 0; i < ops.length; i++) {
+        if (ops[i].value === '/' || ops[i].value === '-' || i < 2) ids.push(ops[i].id);
+      }
+      for (let i = 0; i < nums.length && ids.length < 5; i++) {
+        ids.push(nums[i].id);
+      }
+      if (ids.length === 0 && nums.length > 0) ids.push(nums[0].id);
+      return ids;
+    }
+    for (let i = 0; i < player.handOps.length; i++) {
+      const c = player.handOps[i];
+      if (c.value === '/' || c.value === '-') ids.push(c.id);
+    }
+    for (let i = 0; i < player.handNums.length; i++) {
+      const c = player.handNums[i];
+      if (c.value === 1 || c.value >= 9) ids.push(c.id);
+    }
+    if (ids.length === 0 && player.handNums.length > 0) ids.push(player.handNums[0].id);
+    if (ids.length === 0 && player.handOps.length > 0) ids.push(player.handOps[0].id);
+    return ids;
   }
 
   function chooseSwapCards(player, difficulty) {
@@ -316,6 +451,11 @@
 
     const center = (state.size - 1) / 2;
     const rng = (state && typeof state._rng === 'function') ? state._rng : Math.random;
+    const teamParens = [0, 0, 0, 0];
+    for (let i = 0; i < state.players.length; i++) {
+      const pl = state.players[i];
+      if (pl.parensLeft > (teamParens[pl.teamId] || 0)) teamParens[pl.teamId] = pl.parensLeft;
+    }
     let bestCandidate = null;
 
     for (let r = 0; r < state.size; r++) {
@@ -338,7 +478,7 @@
           const info = E.getCellClaimInfo(state, r, c, opt.evalResult);
           if (!info.allowed) continue;
 
-          const posScore = evaluatePlacementDelta(state.board, state.size, r, c, player.teamId, profile);
+          const posScore = evaluatePlacementDelta(state.board, state.size, r, c, player.teamId, info.newSealLevel, teamParens, profile);
           const sealBonus = info.newSealLevel === 2 ? 75 : info.newSealLevel === 1 ? 45 : 0;
           const stealBonus = info.kind === 'steal' ? 60 : 0;
           const earnBonus = info.willEarnParen
@@ -366,15 +506,39 @@
       }
     }
 
-    if (bestCandidate) return bestCandidate;
-
-    // Easy bot only searched k <= 2; verify full dead-hand via engine before free redraw
     const usedRedraws = state.freeRedrawsThisTurn || 0;
-    if (hasTarget && usedRedraws < E.MAX_FREE_REDRAWS_PER_TURN) {
-      if (profile.maxOps >= 3 || !E.hasAnyLegalClaimMove(state, player)) {
-        return { type: 'dead_redraw' };
+    const canDeadRedraw = !bestCandidate && hasTarget && usedRedraws < E.MAX_FREE_REDRAWS_PER_TURN &&
+      (profile.maxOps >= 3 || !E.hasAnyLegalClaimMove(state, player));
+    if (canDeadRedraw) {
+      return { type: 'dead_redraw' };
+    }
+
+    if (!state.usedFastSwapThisTurn && (player.fastSwapsLeft || 0) > 0) {
+      const bestScore = bestCandidate ? bestCandidate.score : -9999;
+      if (bestScore < 500000) {
+        let reason = null;
+        if (profile.fastSwapMode === 'full') {
+          const threats = scanBoardEmptyThreats(state, player.teamId);
+          if (threats.hasOwnWinTarget) reason = 'offense';
+          else if (threats.hasOppWinThreat && bestScore < 8000) reason = 'defense';
+          else if (!bestCandidate || (bestScore < 140 && isHandJunk(player))) reason = 'junk';
+        } else if (profile.fastSwapMode === 'def_junk') {
+          const threats = scanBoardEmptyThreats(state, player.teamId);
+          if (threats.hasOppWinThreat && bestScore < 8000) reason = 'defense';
+          else if (!bestCandidate || (bestScore < 140 && isHandJunk(player))) reason = 'junk';
+        } else if (!bestCandidate) {
+          reason = 'junk';
+        }
+        if (reason) {
+          return {
+            type: 'fast_swap',
+            cardIds: pickFastSwapCards(player, reason)
+          };
+        }
       }
     }
+
+    if (bestCandidate) return bestCandidate;
 
     return {
       type: 'swap',

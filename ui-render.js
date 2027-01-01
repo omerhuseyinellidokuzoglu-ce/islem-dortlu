@@ -205,6 +205,13 @@
       msg.innerHTML = '⏱ <strong>' + entryName + '</strong> süresi doldu, pas geçti (sonraki süre: ' + (Number(entry.nextLimitSec) | 0) + ' sn).';
     } else if (entry.type === 'dead_redraw') {
       msg.innerHTML = '<strong>' + entryName + '</strong> ölü el — tüm elini ücretsiz yeniledi (' + (Number(entry.attempt) | 0) + '/' + (Number(entry.maxAttempts) | 0) + ').' + reshuffleTag;
+    } else if (entry.type === 'fast_swap') {
+      const parts = [];
+      const nCnt = Number(entry.numCount) | 0;
+      const oCnt = Number(entry.opCount) | 0;
+      if (nCnt > 0) parts.push(nCnt + ' sayı');
+      if (oCnt > 0) parts.push(oCnt + ' op');
+      msg.innerHTML = '⚡ <strong>' + entryName + '</strong> hızlı kart değiştirdi (' + parts.join(', ') + ').' + reshuffleTag;
     } else if (entry.type === 'swap') {
       const parts = [];
       const nCnt = Number(entry.numCount) | 0;
@@ -1047,7 +1054,9 @@
       locked ? '1' : '0', hideCards ? '1' : '0', spectator ? '1' : '0',
       isMyOnlineTurn ? '1' : '0', ui.privacyActive ? '1' : '0', ui.swapMode ? '1' : '0',
       activeDisplayName, showDeadBanner ? ('D' + deadSt.redrawsUsed) : '0',
-      ui.onlinePendingMove ? '1' : '0'
+      ui.onlinePendingMove ? '1' : '0',
+      String(activePlayer.fastSwapsLeft || 0),
+      App.getGame().usedFastSwapThisTurn ? '1' : '0'
     ].join('|');
     if (handSig === ui.lastHandSig) return;
     ui.lastHandSig = handSig;
@@ -1132,13 +1141,28 @@
       $('btn-free-redraw').disabled = false;
     }
 
-    $('swap-active-hint').classList.toggle('hidden', !ui.swapMode);
-    $('btn-toggle-swap').classList.toggle('hidden', ui.swapMode);
-    $('btn-toggle-swap').disabled = locked;
+    const fastSwapsLeft = activePlayer.fastSwapsLeft || 0;
+    const canFast = fastSwapsLeft > 0 && !App.getGame().usedFastSwapThisTurn;
+
+    const swapHintEl = $('swap-active-hint');
+    swapHintEl.classList.toggle('hidden', !ui.swapMode);
+    swapHintEl.textContent = canFast
+      ? ('Değiştireceğin kartları seç — sıran sende kalır (' + fastSwapsLeft + ' hak).')
+      : 'Değiştireceğin kartları seç (tur geçer).';
+
+    const toggleSwapBtn = $('btn-toggle-swap');
+    toggleSwapBtn.classList.toggle('hidden', ui.swapMode);
+    toggleSwapBtn.disabled = locked;
+    toggleSwapBtn.textContent = canFast
+      ? ('⚡ Kart Değiştir (' + fastSwapsLeft + ' hızlı)')
+      : '↻ Kart Değiştir (Tur geçer)';
+
     $('swap-actions').classList.toggle('hidden', !ui.swapMode);
 
     const confirmBtn = $('btn-swap-confirm');
-    confirmBtn.textContent = 'Değiştir (' + ui.swapSelectedIds.size + ')';
+    confirmBtn.textContent = (canFast ? '⚡ Hızlı Değiştir (' : 'Değiştir (') + ui.swapSelectedIds.size + ')';
+    confirmBtn.classList.toggle('btn-primary', canFast);
+    confirmBtn.classList.toggle('btn-warn', !canFast);
     confirmBtn.disabled = locked || ui.swapSelectedIds.size === 0;
   }
 
@@ -1193,6 +1217,15 @@
         item.style.borderLeftColor = '#d97706';
         item.style.background = '#fffbeb';
         item.innerHTML = '⚡ <strong>' + entryName + '</strong> ölü el — tüm elini ücretsiz yeniledi (' + (Number(entry.attempt) | 0) + '/' + (Number(entry.maxAttempts) | 0) + ').';
+      } else if (entry.type === 'fast_swap') {
+        const parts = [];
+        const nCnt = Number(entry.numCount) | 0;
+        const oCnt = Number(entry.opCount) | 0;
+        if (nCnt > 0) parts.push(nCnt + ' sayı');
+        if (oCnt > 0) parts.push(oCnt + ' op');
+        item.style.borderLeftColor = '#0284c7';
+        item.style.background = '#f0f9ff';
+        item.innerHTML = '⚡ <strong>' + entryName + '</strong> hızlı kart değiştirdi (' + parts.join(', ') + ').';
       } else if (entry.type === 'swap') {
         const parts = [];
         const nCnt = Number(entry.numCount) | 0;

@@ -2735,6 +2735,12 @@ input:focus-visible,
   line-height: 1.1;
 }
 
+.lobby-code-text.is-public {
+  font-family: inherit;
+  font-size: 1.24rem;
+  letter-spacing: -0.015em;
+}
+
 .lobby-code-actions {
   display: flex;
   gap: 6px;
@@ -3070,6 +3076,23 @@ body.colorblind-mode .board-cell.owned::before {
       );
     }
   }
+}
+
+.app-exit-toast {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.92);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  z-index: 900;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

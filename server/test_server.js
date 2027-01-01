@@ -159,12 +159,27 @@ async function runTests() {
     const err4 = await b.waitFor((m) => m.type === 'error', 3000, 'out-of-turn error');
     assert.strictEqual(err4.code, 'not_your_turn');
 
-    console.log('5. Valid swap (move_delta < 2KB) + emote broadcast & cooldown...');
-    const cardId = gsA.state.players[0].handNums[0].id;
+    console.log('5. Valid fast_swap + swap (move_delta < 2KB) + emote broadcast & cooldown...');
+    const fastCardId = gsA.state.players[0].handNums[0].id;
+    a.send({ type: 'fast_swap', cardIds: [fastCardId] });
+    const fsA = await a.waitFor((m) => m.type === 'move_delta' && m.usedFastSwapThisTurn === true, 3000, 'fsA');
+    const fsB = await b.waitFor((m) => m.type === 'move_delta' && m.usedFastSwapThisTurn === true, 3000, 'fsB');
+    assert.strictEqual(fsA.turnNumber, 1, 'fast_swap must not advance turnNumber');
+    assert.strictEqual(fsA.currentPlayerIndex, 0, 'fast_swap must keep active turn');
+    assert.strictEqual(fsA.players[0].fastSwapsLeft, 1, 'fast_swap must decrement fastSwapsLeft');
+    assert.strictEqual(fsB.myHand, null, 'opponent must not receive actor hand on fast_swap');
+    assert.ok(fsA.myHand && Array.isArray(fsA.myHand.handNums), 'actor must receive updated myHand on fast_swap');
+
+    a.send({ type: 'fast_swap', cardIds: [fsA.myHand.handNums[0].id] });
+    const fsErr = await a.waitFor((m) => m.type === 'error' && m.code === 'already_used_this_turn', 3000, 'fsErr');
+    assert.strictEqual(fsErr.code, 'already_used_this_turn');
+
+    const cardId = fsA.myHand.handNums[0].id;
     a.send({ type: 'swap_move', cardIds: [cardId] });
     const dA2 = await a.waitFor((m) => m.type === 'move_delta' && m.turnNumber === 2, 3000, 'dA2');
     const dB2 = await b.waitFor((m) => m.type === 'move_delta' && m.turnNumber === 2, 3000, 'dB2');
     assert.strictEqual(dA2.currentPlayerIndex, 1);
+    assert.strictEqual(dA2.usedFastSwapThisTurn, false, 'next turn must reset usedFastSwapThisTurn');
     assert.ok(dA2.myHand && Array.isArray(dA2.myHand.handNums), 'actor should receive updated myHand');
     assert.strictEqual(dB2.myHand, null, 'opponent must not receive actor hand in move_delta');
     const deltaBytes = Buffer.byteLength(JSON.stringify(dB2), 'utf8');

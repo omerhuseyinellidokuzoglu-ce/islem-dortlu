@@ -191,7 +191,7 @@
         <div id="online-lobby-view" class="hidden">
           <div class="lobby-header-box">
             <div>
-              <span class="setup-label">Oda Kodu</span>
+              <span id="lobby-header-label" class="setup-label">Oda Kodu</span>
               <div id="lobby-code" class="lobby-code-text">------</div>
             </div>
             <div class="lobby-code-actions">
@@ -417,7 +417,7 @@
         <li><strong>Gereksiz Parantez &amp; Etkisiz İşlem Yasak:</strong> Kişi başı <strong>3 çift</strong> parantez hakkıyla başlanır (tavan <strong>3</strong>). Eksik parantezin varken <strong>parantezsiz 3 operatörlü (4 sayılı)</strong> geçerli bir kare alma hamlesi yaptığında <strong>+1 parantez</strong> kazanırsın. Kaldırıldığında sonucu değiştirmeyen parantez (ör. <code>(3 × 4) + 2</code>) kabul edilmez. Ayrıca 2+ operatörlü işlemlerde <code>× 1</code>, <code>÷ 1</code>, <code>(5 − 5)</code> veya birbirini sıfırlayan terimler (ör. <code>6 × 2 + 5 − 5</code>) yasaktır.</li>
         <li><strong>Parantez = Mühür (0 → 1 → 2):</strong> Rakibin karesini çalmak için üzerindeki mühürden <strong>daha fazla gerekli parantez</strong> gerekir: <em>açık (0)</em> → <strong>1+ parantez</strong>; <em>tek mühür (1 beyaz kalkan)</em> → <strong>2 parantez</strong>; <em>çift mühür (2 altın kalkan)</em> → <strong>kırılmaz</strong>. Boş kareler de harcadığın parantez kadar mühürlenir.</li>
         <li><strong>2v2 Takım Modu (4 Oyuncu):</strong> 1 &amp; 3. oyuncular <strong>Mavi Takım</strong>, 2 &amp; 4. oyuncular <strong>Kırmızı Takım</strong> olur. Takım arkadaşının karesi çalınamaz; ortak 4'lü dizilim kazandırır.</li>
-        <li><strong>Kart Değiştirme &amp; Oyun Sonu:</strong> İşlem yapmadan istediğin kadar kartı değiştirebilirsin (önce yenileri çekilir, değiştirilenler çekme destesine geri karılır — ıskartaya gitmez). Elindeki kartlarla tahtada <strong>hiçbir geçerli hamle yoksa (ölü el)</strong>, tur kaybetmeden tek tıkla <strong>tüm elini ücretsiz yenileyebilirsin</strong> (tur başına en fazla 3 kez). Tahta dolsa bile parantezli çalma hamlesi kaldığı sürece oyun sürer. Üst üste 2 tam tur hiçbir kare alınamazsa en çok kareye (eşitlikte en çok mühürlü kareye) sahip taraf kazanır.</li>
+        <li><strong>Kart Değiştirme &amp; Oyun Sonu:</strong> Maç başına <strong>2 kez</strong> (turda en fazla 1) sıra kaybetmeden hızlı kart değiştirebilirsin. Hakların bitince işlem yapmadan tur geçerek kart değiştirebilirsin (önce yenileri çekilir, değiştirilenler çekme destesine geri karılır — ıskartaya gitmez). Elindeki kartlarla tahtada <strong>hiçbir geçerli hamle yoksa (ölü el)</strong>, tur kaybetmeden tek tıkla <strong>tüm elini ücretsiz yenileyebilirsin</strong> (tur başına en fazla 3 kez). Tahta dolsa bile parantezli çalma hamlesi kaldığı sürece oyun sürer. Üst üste 2 tam tur hiçbir kare alınamazsa en çok kareye (eşitlikte en çok mühürlü kareye) sahip taraf kazanır.</li>
       </ul>
       <div class="rules-note">
         <strong>Klavye &amp; İpuçları:</strong> Kartlara tıklamak yerine doğrudan klavyeden <code>(4+5)*8</code> yazabilirsin. İşlem alanında işlemin arasına dokunup istediğin yere parantez ekleyebilirsin. Tahtadaki herhangi bir kareye tıklayıp onu <strong>hedef</strong> olarak sabitleyebilir ve ikiz kopyasını görebilirsin.
@@ -532,5 +532,6 @@
       </div>
     </div>
   </div>
+  <div id="app-exit-toast" class="app-exit-toast hidden" role="status" aria-live="polite">Çıkmak için tekrar geri basın</div>
 </body>
 </html>

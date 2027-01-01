@@ -132,14 +132,25 @@
     }
     $('online-hub-view').classList.add('hidden');
     $('online-lobby-view').classList.remove('hidden');
-    $('lobby-code').textContent = room.isPublic ? 'Hızlı Maç' : room.code;
-    $('lobby-copy-link-btn').classList.toggle('hidden', Boolean(room.isPublic));
-
-    const modeTxt = room.isPublic ? 'Hızlı Maç' : 'Özel Oda';
     const timeTxt = room.turnTimeLimit > 0 ? (room.turnTimeLimit + ' sn') : 'Sınırsız';
     const teamTxt = room.teamMode ? ' · 2v2 Takım' : '';
     const dcTxt = room.isPublic ? 'Orta' : (DIFF_LABELS[room.reconnectBotDifficulty] || 'Orta');
-    $('lobby-meta').textContent = modeTxt + ' · ' + room.size + '×' + room.size + teamTxt + ' · ' + timeTxt + ' · Yedek Bot: ' + dcTxt;
+    const codeEl = $('lobby-code');
+    const lblEl = $('lobby-header-label');
+    if (room.isPublic) {
+      if (lblEl) lblEl.textContent = 'Eşleşme';
+      codeEl.textContent = room.maxPlayers === 2
+        ? ('⚡ 1v1 · ' + room.size + '×' + room.size)
+        : ('👥 ' + room.maxPlayers + ' Kişi · ' + room.size + '×' + room.size);
+      codeEl.classList.add('is-public');
+      $('lobby-meta').textContent = timeTxt + ' · Yedek Bot: ' + dcTxt;
+    } else {
+      if (lblEl) lblEl.textContent = 'Oda Kodu';
+      codeEl.textContent = room.code;
+      codeEl.classList.remove('is-public');
+      $('lobby-meta').textContent = 'Özel Oda · ' + room.size + '×' + room.size + teamTxt + ' · ' + timeTxt + ' · Yedek Bot: ' + dcTxt;
+    }
+    $('lobby-copy-link-btn').classList.toggle('hidden', Boolean(room.isPublic));
 
     const seatsEl = $('lobby-seats');
     seatsEl.innerHTML = '';
@@ -435,6 +446,7 @@
     App.getGame().turnNumber = msg.turnNumber;
     App.getGame().consecutiveSwaps = msg.consecutiveSwaps;
     App.getGame().freeRedrawsThisTurn = msg.freeRedrawsThisTurn;
+    App.getGame().usedFastSwapThisTurn = Boolean(msg.usedFastSwapThisTurn);
     App.getGame().lastMoveCell = msg.lastMoveCell || null;
 
     if (Array.isArray(msg.newLogEntries) && msg.newLogEntries.length > 0) {
@@ -445,7 +457,7 @@
       if (ui.onlineRoom) ui.onlineRoom.status = 'ended';
     }
 
-    const turnKey = App.getGame().turnNumber + ':' + App.getGame().currentPlayerIndex + ':' + (App.getGame().freeRedrawsThisTurn || 0);
+    const turnKey = App.getGame().turnNumber + ':' + App.getGame().currentPlayerIndex + ':' + (App.getGame().freeRedrawsThisTurn || 0) + ':' + (App.getGame().usedFastSwapThisTurn ? 1 : 0);
     if (turnKey !== ui.onlineLastTurnKey) {
       ui.onlineLastTurnKey = turnKey;
       ui.tokens = [];

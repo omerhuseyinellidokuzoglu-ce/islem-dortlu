@@ -268,7 +268,7 @@
         maxRedraws: E.MAX_FREE_REDRAWS_PER_TURN
       };
     }
-    const key = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0);
+    const key = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0) + ':' + (game.usedFastSwapThisTurn ? 1 : 0);
     if (ui.deadStatusCacheKey !== key) {
       ui.deadStatusCache = E.getDeadHandStatus(game);
       ui.deadStatusCacheKey = key;
@@ -1300,7 +1300,22 @@
           playSfx('swap');
           if (res.nextStatus) {
             ui.deadStatusCache = res.nextStatus;
-            ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0);
+            ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0) + ':' + (game.usedFastSwapThisTurn ? 1 : 0);
+          } else {
+            ui.deadStatusCacheKey = null;
+          }
+          ui.isBotThinking = false;
+          renderTurnState();
+          maybeTriggerBotTurn();
+          return;
+        }
+      } else if (move.type === 'fast_swap') {
+        res = E.applyFastSwapMove(game, move.cardIds);
+        if (res.ok) {
+          playSfx('swap');
+          if (res.nextStatus) {
+            ui.deadStatusCache = res.nextStatus;
+            ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0) + ':' + (game.usedFastSwapThisTurn ? 1 : 0);
           } else {
             ui.deadStatusCacheKey = null;
           }
@@ -1671,7 +1686,9 @@
 
     $('btn-swap-confirm').addEventListener('click', () => {
       if (!canHumanAct() || !ui.swapMode || ui.swapSelectedIds.size === 0) return;
-      getActiveSession().submitSwap(Array.from(ui.swapSelectedIds));
+      const ids = Array.from(ui.swapSelectedIds);
+      if (canUseFastSwap()) getActiveSession().submitFastSwap(ids);
+      else getActiveSession().submitSwap(ids);
     });
 
     $('reveal-hand-btn').addEventListener('click', () => {
@@ -1757,30 +1774,106 @@
     }
   }
 
+  function canUseFastSwap() {
+    if (!game || isGameEnded() || game.usedFastSwapThisTurn) return false;
+    const p = game.players[game.currentPlayerIndex];
+    return Boolean(p && (p.fastSwapsLeft || 0) > 0);
+  }
+
+  function handleBackNavigation() {
+    if (ui.activeModal && !ui.activeModal.classList.contains('hidden')) {
+      if (ui.activeModal === $('rules-modal')) closeRulesModal();
+      else if (ui.activeModal === $('discard-modal')) closeDiscardModal();
+      else if (ui.activeModal === $('settings-modal')) closeSettingsModal();
+      else if (ui.activeModal === $('victory-modal')) closeVictoryModal(true);
+      else if (ui.activeModal === $('confirm-modal')) closeConfirmModal(false);
+      else if (ui.activeModal === $('tutorial-modal')) closeTutorial();
+      return true;
+    }
+    if (game && !$('game-screen').classList.contains('hidden')) {
+      returnToSetup(true);
+      return true;
+    }
+    if (ui.onlineRoom && Online) {
+      Online.leaveRoom();
+      return true;
+    }
+    return false;
+  }
+
   function initCapacitorBackHandler() {
     try {
       const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
       if (!capApp || typeof capApp.addListener !== 'function') return;
       capApp.addListener('backButton', () => {
-        if (ui.activeModal && !ui.activeModal.classList.contains('hidden')) {
-          if (ui.activeModal === $('rules-modal')) closeRulesModal();
-          else if (ui.activeModal === $('discard-modal')) closeDiscardModal();
-          else if (ui.activeModal === $('settings-modal')) closeSettingsModal();
-          else if (ui.activeModal === $('victory-modal')) closeVictoryModal(true);
-          else if (ui.activeModal === $('confirm-modal')) closeConfirmModal(false);
-          else if (ui.activeModal === $('tutorial-modal')) closeTutorial();
-          return;
-        }
-        if (game && !$('game-screen').classList.contains('hidden')) {
-          returnToSetup(true);
-          return;
-        }
-        if (ui.onlineRoom && Online) {
-          Online.leaveRoom();
-          return;
-        }
+        if (handleBackNavigation()) return;
         if (typeof capApp.exitApp === 'function') {
           capApp.exitApp();
+        }
+      });
+    } catch (e) {}
+  }
+
+  function initPwaBackHandler() {
+    try {
+      const isNativeCapacitor = Boolean(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === 'function' &&
+        window.Capacitor.isNativePlatform()
+      );
+      if (isNativeCapacitor) return;
+      if (!window.history || typeof window.history.pushState !== 'function') return;
+
+      let lastExitBackTs = 0;
+      let exitToastTimer = null;
+      let allowBrowserExit = false;
+      let guardArmed = false;
+
+      const currentUrl = () => location.pathname + location.search + location.hash;
+
+      try {
+        window.history.replaceState({ islemBackBase: 1 }, '', currentUrl());
+      } catch (e) {}
+
+      // Arm one user-activated history guard on any tap/key when unarmed.
+      // Never push un-activated entries from setTimeout/popstate so Chromium's
+      // Back-button History Manipulation Intervention never skips our guard.
+      const armOnGesture = () => {
+        if (allowBrowserExit || guardArmed) return;
+        try {
+          window.history.pushState({ islemBackGuard: 1 }, '', currentUrl());
+          guardArmed = true;
+        } catch (e) {}
+      };
+      window.addEventListener('pointerdown', armOnGesture, { capture: true });
+      window.addEventListener('keydown', armOnGesture, { capture: true });
+
+      window.addEventListener('popstate', () => {
+        if (allowBrowserExit) return;
+        guardArmed = false;
+        if (handleBackNavigation()) {
+          return;
+        }
+        const now = Date.now();
+        const toast = $('app-exit-toast');
+        if (now - lastExitBackTs < 2000) {
+          if (exitToastTimer) {
+            clearTimeout(exitToastTimer);
+            exitToastTimer = null;
+          }
+          if (toast) toast.classList.add('hidden');
+          allowBrowserExit = true;
+          window.history.back();
+        } else {
+          lastExitBackTs = now;
+          if (toast) {
+            toast.classList.remove('hidden');
+            if (exitToastTimer) clearTimeout(exitToastTimer);
+            exitToastTimer = setTimeout(() => {
+              toast.classList.add('hidden');
+              exitToastTimer = null;
+            }, 2000);
+          }
         }
       });
     } catch (e) {}
@@ -1807,6 +1900,31 @@
       }
       return res.ok;
     },
+    submitFastSwap(cardIds) {
+      const res = E.applyFastSwapMove(game, cardIds);
+      if (res.ok) {
+        playSfx('swap');
+        ui.tokens = [];
+        ui.caretIndex = 0;
+        ui.swapMode = false;
+        ui.swapSelectedIds.clear();
+        ui.lastErrorCode = null;
+        if (game.turnTimeLimit > 0 && ui.turnRemainingMs < 10000) {
+          ui.turnRemainingMs = 10000;
+          ui.lastTickSecPlayed = null;
+          ui.timerLastTickTs = performance.now();
+          renderTimerPill();
+        }
+        if (res.nextStatus) {
+          ui.deadStatusCache = res.nextStatus;
+          ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0) + ':' + (game.usedFastSwapThisTurn ? 1 : 0);
+        } else {
+          ui.deadStatusCacheKey = null;
+        }
+        renderTurnState();
+      }
+      return res.ok;
+    },
     submitFreeRedraw() {
       const res = E.applyFreeDeadHandRedraw(game);
       if (res.ok) {
@@ -1824,7 +1942,7 @@
         }
         if (res.nextStatus) {
           ui.deadStatusCache = res.nextStatus;
-          ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0);
+          ui.deadStatusCacheKey = game.turnNumber + ':' + game.currentPlayerIndex + ':' + (game.freeRedrawsThisTurn || 0) + ':' + (game.usedFastSwapThisTurn ? 1 : 0);
         } else {
           ui.deadStatusCacheKey = null;
         }
@@ -1855,6 +1973,15 @@
         return true;
       }
       showOnlineError('Bağlantı yok — kart değiştirme gönderilemedi.');
+      return false;
+    },
+    submitFastSwap(cardIds) {
+      if (Online && Online.sendFastSwap(cardIds)) {
+        setOnlinePendingMove(true);
+        renderHand();
+        return true;
+      }
+      showOnlineError('Bağlantı yok — hızlı değiştirme gönderilemedi.');
       return false;
     },
     submitFreeRedraw() {
@@ -1955,6 +2082,8 @@
         }
       }
     } catch (e) {}
+
+    initPwaBackHandler();
   }
 
   App.init = init;
