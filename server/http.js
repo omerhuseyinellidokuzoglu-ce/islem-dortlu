@@ -31,7 +31,8 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2'
 };
 
 const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg']);
@@ -84,7 +85,9 @@ function createStaticServer(rootDir, opts) {
       br: compressible ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }) : null,
       etag,
       contentType: MIME_TYPES[ext] || 'application/octet-stream',
-      cacheControl: (ext === '.html' || ext === '.js' || ext === '.css') ? 'no-cache' : 'public, max-age=300'
+      cacheControl: ext === '.woff2'
+        ? 'public, max-age=86400'
+        : ((ext === '.html' || ext === '.js' || ext === '.css') ? 'no-cache' : 'public, max-age=300')
     };
     staticCache.set(rel, entry);
     return entry;
@@ -96,6 +99,8 @@ function createStaticServer(rootDir, opts) {
   loadStaticAsset('textures/linen.jpg');
   loadStaticAsset('textures/walnut.jpg');
   loadStaticAsset('textures/card-back.svg');
+  loadStaticAsset('fonts/lora-latin.woff2');
+  loadStaticAsset('fonts/lora-latin-ext.woff2');
 
   return http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -130,7 +135,8 @@ function createStaticServer(rootDir, opts) {
 
     const isIcon = /^icons\/[a-z0-9_-]+\.png$/i.test(rel);
     const isTexture = /^textures\/[a-z0-9_-]+\.(?:jpg|svg|png|webp)$/i.test(rel);
-    if (!ALLOWED_PUBLIC_FILES.has(rel) && !isIcon && !isTexture) {
+    const isFont = /^fonts\/[a-z0-9_-]+\.woff2$/i.test(rel);
+    if (!ALLOWED_PUBLIC_FILES.has(rel) && !isIcon && !isTexture && !isFont) {
       res.writeHead(404);
       res.end('Not Found');
       return;

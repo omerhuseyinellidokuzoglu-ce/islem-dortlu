@@ -382,6 +382,7 @@
 
       const rowWrap = document.createElement('div');
       rowWrap.className = 'player-row-wrap';
+      rowWrap.style.boxShadow = 'inset 3.5px 0 0 ' + col.hex;
 
       const row = document.createElement('div');
       row.className = 'player-row';

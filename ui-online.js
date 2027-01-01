@@ -95,12 +95,40 @@
     }
   }
 
+  function clearOnlineWakeupHint() {
+    if (ui.onlineWakeupTimer) {
+      clearTimeout(ui.onlineWakeupTimer);
+      ui.onlineWakeupTimer = null;
+    }
+    const hint = $('online-wakeup-hint');
+    if (hint) {
+      hint.classList.add('hidden');
+      hint.textContent = '';
+    }
+  }
+
   function renderOnlineConnBadge(status) {
     ui.onlineConnStatus = status;
     const el = $('online-conn-badge');
     if (el) {
       el.className = 'conn-badge ' + status;
       el.textContent = status === 'online' ? '● Bağlı' : (status === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı');
+    }
+    if (status === 'connecting') {
+      if (!ui.onlineWakeupTimer) {
+        ui.onlineWakeupTimer = setTimeout(() => {
+          ui.onlineWakeupTimer = null;
+          if (ui.onlineConnStatus === 'connecting') {
+            const hint = $('online-wakeup-hint');
+            if (hint) {
+              hint.textContent = 'Sunucu uyanıyor, ilk bağlantı 20–40 sn sürebilir…';
+              hint.classList.remove('hidden');
+            }
+          }
+        }, 3500);
+      }
+    } else {
+      clearOnlineWakeupHint();
     }
     if (status !== 'online') {
       App.clearOnlinePendingMove();
@@ -239,6 +267,8 @@
       const prof = Online.getProfile();
       if ($('online-name-input').value !== prof.name) $('online-name-input').value = prof.name;
       Online.connect(prof.name);
+    } else {
+      clearOnlineWakeupHint();
     }
   }
 

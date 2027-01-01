@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'islem-dortlu-v14';
+const CACHE_NAME = 'islem-dortlu-v15';
 const CORE_PRECACHE = [
   './',
   './index.html',
@@ -21,7 +21,9 @@ const OPTIONAL_PRECACHE = [
   './icons/icon-512.png',
   './textures/linen.jpg',
   './textures/walnut.jpg',
-  './textures/card-back.svg'
+  './textures/card-back.svg',
+  './fonts/lora-latin.woff2',
+  './fonts/lora-latin-ext.woff2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,7 +46,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-const STATIC_EXT_RE = /\.(?:html|css|js|png|jpg|svg|json|ico|webp)$/i;
+const STATIC_EXT_RE = /\.(?:html|css|js|png|jpg|svg|json|ico|webp|woff2)$/i;
 const EXCLUDED_PREFIX_RE = /^\/(?:api|socket\.io|ws)(?:\/|$)/i;
 const NAV_TIMEOUT_MS = 2000;
 

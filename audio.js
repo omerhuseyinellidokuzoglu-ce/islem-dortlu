@@ -5,6 +5,7 @@
   let prefs = { sound: true, haptics: true };
   let hapticsSuppressed = false;
   let ctx = null;
+  let noiseBuf = null;
   let gestureUnlocked = false;
   let audioUnlocked = false;
   let idleSuspendTimer = null;
@@ -65,6 +66,7 @@
       if (!AudioCtx) return null;
       try {
         ctx = new AudioCtx();
+        noiseBuf = null;
       } catch (e) {
         return null;
       }
@@ -76,6 +78,22 @@
       } catch (e) {}
     }
     return ctx;
+  }
+
+  function ensureNoiseBuffer(ac) {
+    if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
+    try {
+      const len = Math.max(1, Math.floor((ac.sampleRate || 44100) * 0.25));
+      const buf = ac.createBuffer(1, len, ac.sampleRate || 44100);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuf = buf;
+      return buf;
+    } catch (e) {
+      return null;
+    }
   }
 
   function unlockAudio() {
@@ -121,7 +139,7 @@
     } catch (e) {}
   }
 
-  function tone(freq, durSec, type, gainVal, delaySec, endFreq) {
+  function warmTone(freq, durSec, type, gainVal, delaySec, endFreq, attackSec) {
     if (!prefs.sound || !gestureUnlocked) return;
     if (!audioUnlocked) unlockAudio();
     const ac = ensureContext();
@@ -129,6 +147,7 @@
     try {
       const d = delaySec || 0;
       const now = ac.currentTime + d;
+      const atk = Math.min(attackSec || 0.008, durSec * 0.35);
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = type || 'sine';
@@ -137,7 +156,7 @@
         osc.frequency.exponentialRampToValueAtTime(endFreq, now + durSec);
       }
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainVal, now + Math.min(0.012, durSec * 0.25));
+      gain.gain.linearRampToValueAtTime(gainVal, now + atk);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
       osc.connect(gain);
       gain.connect(ac.destination);
@@ -147,6 +166,44 @@
       };
       osc.start(now);
       osc.stop(now + durSec + 0.02);
+      scheduleIdleSuspend(Math.ceil((d + durSec) * 1000) + 2500);
+    } catch (e) {}
+  }
+
+  function noiseBurst(durSec, filterType, freqHz, q, gainVal, delaySec, endFreqHz) {
+    if (!prefs.sound || !gestureUnlocked) return;
+    if (!audioUnlocked) unlockAudio();
+    const ac = ensureContext();
+    if (!ac) return;
+    const buf = ensureNoiseBuffer(ac);
+    if (!buf) return;
+    try {
+      const d = delaySec || 0;
+      const now = ac.currentTime + d;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const filter = ac.createBiquadFilter();
+      filter.type = filterType || 'bandpass';
+      filter.frequency.setValueAtTime(freqHz, now);
+      if (endFreqHz && endFreqHz > 0) {
+        filter.frequency.exponentialRampToValueAtTime(endFreqHz, now + durSec);
+      }
+      filter.Q.setValueAtTime(q || 1.5, now);
+      const gain = ac.createGain();
+      const atk = Math.min(0.003, durSec * 0.25);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + atk);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      src.onended = () => {
+        try { src.disconnect(); } catch (e) {}
+        try { filter.disconnect(); } catch (e) {}
+        try { gain.disconnect(); } catch (e) {}
+      };
+      src.start(now);
+      src.stop(now + Math.min(0.24, durSec + 0.015));
       scheduleIdleSuspend(Math.ceil((d + durSec) * 1000) + 2500);
     } catch (e) {}
   }
@@ -167,7 +224,8 @@
       if (prefs.sound) {
         gestureUnlocked = true;
         unlockAudio();
-        tone(560, 0.08, 'triangle', 0.07, 0, 740);
+        noiseBurst(0.016, 'bandpass', 2400, 2.2, 0.045, 0);
+        warmTone(659, 0.09, 'sine', 0.06, 0, 880, 0.005);
       } else {
         suspendContext();
       }
@@ -183,73 +241,115 @@
     },
     suspend: suspendContext,
 
+    // Crisp linen card tap
     cardTap: () => {
-      tone(520, 0.055, 'triangle', 0.07, 0, 400);
+      noiseBurst(0.018, 'highpass', 2600, 0.8, 0.06, 0);
+      warmTone(210, 0.028, 'sine', 0.055, 0, 130, 0.003);
       vibrate(8);
     },
+    // Delicate antique brass click
     parenTap: () => {
-      tone(740, 0.065, 'sine', 0.065, 0, 880);
+      noiseBurst(0.014, 'bandpass', 3400, 3.0, 0.045, 0);
+      warmTone(1175, 0.065, 'sine', 0.045, 0, 0, 0.003);
+      warmTone(1760, 0.055, 'sine', 0.02, 0, 0, 0.003);
       vibrate(8);
     },
+    // Soft card slide-back
     deleteTap: () => {
-      tone(300, 0.05, 'triangle', 0.055, 0, 210);
+      noiseBurst(0.024, 'bandpass', 1350, 1.2, 0.045, 0, 900);
+      warmTone(260, 0.042, 'triangle', 0.045, 0, 170, 0.004);
     },
+    // Tactile double muted wooden knock (locked tile)
     error: () => {
-      tone(190, 0.09, 'sawtooth', 0.05, 0, 150);
-      tone(160, 0.11, 'sawtooth', 0.045, 0.09, 130);
+      noiseBurst(0.016, 'bandpass', 620, 1.8, 0.045, 0);
+      warmTone(170, 0.055, 'sine', 0.08, 0, 115, 0.004);
+      noiseBurst(0.016, 'bandpass', 540, 1.8, 0.04, 0.08);
+      warmTone(135, 0.065, 'sine', 0.075, 0.08, 95, 0.004);
       vibrate([18, 30, 18]);
     },
+    // Ceramic tile placed on walnut board
     claim: () => {
-      tone(440, 0.09, 'triangle', 0.09, 0, 523);
-      tone(659, 0.14, 'triangle', 0.09, 0.065, 740);
+      noiseBurst(0.018, 'bandpass', 1850, 2.2, 0.09, 0);
+      warmTone(235, 0.055, 'sine', 0.11, 0, 125, 0.003);
+      warmTone(659, 0.11, 'sine', 0.05, 0.018, 0, 0.005);
+      warmTone(988, 0.1, 'sine', 0.025, 0.018, 0, 0.005);
       vibrate(18);
     },
+    // Ceramic clack + metallic brass lock resonance
     seal: () => {
-      tone(523, 0.11, 'triangle', 0.085, 0);
-      tone(659, 0.12, 'triangle', 0.085, 0.06);
-      tone(784, 0.18, 'sine', 0.09, 0.12);
+      noiseBurst(0.018, 'bandpass', 1950, 2.4, 0.085, 0);
+      warmTone(220, 0.058, 'sine', 0.1, 0, 118, 0.003);
+      warmTone(523, 0.13, 'triangle', 0.055, 0, 0, 0.006);
+      warmTone(784, 0.15, 'sine', 0.06, 0.045, 0, 0.006);
+      warmTone(1046, 0.2, 'sine', 0.05, 0.095, 0, 0.006);
       vibrate(24);
     },
+    // Crisp tile flip & brass capture triad
     steal: () => {
-      tone(294, 0.08, 'sawtooth', 0.06, 0, 440);
-      tone(587, 0.11, 'triangle', 0.095, 0.055);
-      tone(880, 0.19, 'sine', 0.095, 0.11);
+      noiseBurst(0.016, 'bandpass', 2100, 2.4, 0.095, 0);
+      warmTone(180, 0.052, 'sine', 0.11, 0, 95, 0.003);
+      noiseBurst(0.014, 'bandpass', 2600, 2.6, 0.065, 0.045);
+      warmTone(392, 0.11, 'triangle', 0.06, 0.03, 0, 0.005);
+      warmTone(784, 0.1, 'sine', 0.025, 0.03, 0, 0.005);
+      warmTone(587, 0.13, 'triangle', 0.065, 0.085, 0, 0.005);
+      warmTone(1174, 0.11, 'sine', 0.024, 0.085, 0, 0.005);
+      warmTone(880, 0.21, 'sine', 0.075, 0.145, 0, 0.006);
       vibrate([20, 25, 35]);
     },
+    // Joyful delicate brass bell arpeggio
     earnParen: () => {
-      tone(784, 0.08, 'sine', 0.08, 0.12);
-      tone(1046, 0.11, 'sine', 0.08, 0.19);
-      tone(1318, 0.17, 'sine', 0.075, 0.26);
+      warmTone(784, 0.11, 'sine', 0.055, 0.12, 0, 0.005);
+      warmTone(1046, 0.13, 'sine', 0.055, 0.175, 0, 0.005);
+      warmTone(1318, 0.15, 'sine', 0.052, 0.23, 0, 0.005);
+      warmTone(1568, 0.22, 'sine', 0.045, 0.285, 0, 0.006);
     },
+    // Authentic 3-card riffle/slide
     swap: () => {
-      tone(340, 0.09, 'sine', 0.06, 0, 520);
-      tone(420, 0.09, 'sine', 0.05, 0.07, 290);
+      noiseBurst(0.026, 'bandpass', 2400, 1.4, 0.055, 0, 1900);
+      noiseBurst(0.026, 'bandpass', 3100, 1.5, 0.052, 0.042, 2300);
+      noiseBurst(0.026, 'bandpass', 2700, 1.4, 0.05, 0.086, 1800);
+      warmTone(175, 0.04, 'sine', 0.05, 0.09, 110, 0.004);
       vibrate(12);
     },
+    // Mechanical pocket-watch click
     tick: (urgent) => {
-      tone(urgent ? 880 : 660, 0.045, 'square', urgent ? 0.04 : 0.025, 0);
-      if (urgent) vibrate(10);
+      noiseBurst(0.01, 'bandpass', 2900, 4.0, urgent ? 0.07 : 0.045, 0);
+      if (urgent) {
+        warmTone(988, 0.035, 'sine', 0.035, 0, 0, 0.003);
+        vibrate(10);
+      }
     },
+    // Warm descending wooden marimba
     timeout: () => {
-      tone(392, 0.14, 'sawtooth', 0.06, 0, 311);
-      tone(262, 0.24, 'sawtooth', 0.065, 0.15, 196);
+      noiseBurst(0.016, 'bandpass', 900, 1.6, 0.045, 0);
+      warmTone(392, 0.14, 'triangle', 0.075, 0, 330, 0.005);
+      warmTone(262, 0.24, 'triangle', 0.08, 0.14, 196, 0.006);
       vibrate([40, 40, 40]);
     },
+    // Warm tabletop marimba + brass celebratory chord
     win: () => {
-      tone(523, 0.12, 'triangle', 0.1, 0);
-      tone(659, 0.12, 'triangle', 0.1, 0.1);
-      tone(784, 0.14, 'triangle', 0.1, 0.2);
-      tone(1046, 0.34, 'sine', 0.11, 0.31);
+      warmTone(523, 0.14, 'triangle', 0.075, 0, 0, 0.006);
+      warmTone(1046, 0.12, 'sine', 0.025, 0, 0, 0.006);
+      warmTone(659, 0.15, 'triangle', 0.075, 0.095, 0, 0.006);
+      warmTone(1318, 0.13, 'sine', 0.024, 0.095, 0, 0.006);
+      warmTone(784, 0.17, 'triangle', 0.08, 0.19, 0, 0.006);
+      warmTone(1568, 0.15, 'sine', 0.024, 0.19, 0, 0.006);
+      warmTone(1046, 0.38, 'sine', 0.09, 0.295, 0, 0.008);
+      warmTone(784, 0.34, 'sine', 0.04, 0.295, 0, 0.008);
       vibrate([30, 40, 30, 40, 60]);
     },
+    // Balanced gentle wooden two-note
     draw: () => {
-      tone(440, 0.14, 'triangle', 0.08, 0);
-      tone(392, 0.2, 'triangle', 0.08, 0.14);
+      noiseBurst(0.014, 'bandpass', 1100, 1.8, 0.035, 0);
+      warmTone(440, 0.15, 'triangle', 0.07, 0, 0, 0.006);
+      warmTone(392, 0.22, 'triangle', 0.068, 0.14, 0, 0.006);
       vibrate(25);
     },
+    // Soft double ceramic chime
     yourTurn: () => {
-      tone(587, 0.08, 'sine', 0.075, 0, 659);
-      tone(880, 0.14, 'sine', 0.08, 0.085);
+      noiseBurst(0.012, 'bandpass', 2200, 2.5, 0.03, 0);
+      warmTone(659, 0.1, 'sine', 0.065, 0, 0, 0.005);
+      warmTone(880, 0.17, 'sine', 0.07, 0.085, 0, 0.005);
       vibrate(14);
     }
   };
