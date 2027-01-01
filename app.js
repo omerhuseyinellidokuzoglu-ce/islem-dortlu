@@ -993,6 +993,9 @@
     ui.logDirty = false;
     ui.lastAnimatedMoveKey = null;
     ui.lastTimerSig = '';
+    ui.scoreboardDom = null;
+    ui.lastHandHideCards = null;
+    if (Sfx && typeof Sfx.setHapticsSuppressed === 'function') Sfx.setHapticsSuppressed(false);
     game = null;
   }
 
@@ -1213,6 +1216,7 @@
     $('mode-tag').classList.toggle('hidden', !game.teamMode);
 
     initBoardDOM();
+    if (Sfx && typeof Sfx.setHapticsSuppressed === 'function') Sfx.setHapticsSuppressed(isSpectatorMode());
     resetTurnTimerForCurrentPlayer();
     startTimerLoop();
     requestWakeLock();
@@ -1845,6 +1849,16 @@
       location.hostname === '127.0.0.1';
 
     if ('serviceWorker' in navigator && isSecureOrigin && !isNativeCapacitor) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloading) return;
+        const onSetup = $('game-screen') && $('game-screen').classList.contains('hidden');
+        if (onSetup) {
+          reloading = true;
+          location.reload();
+        }
+      });
       navigator.serviceWorker.register('service-worker.js').catch(() => {});
     }
   }

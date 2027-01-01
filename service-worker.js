@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'islem-dortlu-v13';
+const CACHE_NAME = 'islem-dortlu-v14';
 const CORE_PRECACHE = [
   './',
   './index.html',

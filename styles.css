@@ -797,6 +797,7 @@ input:focus-visible,
   padding: 4px 10px;
   border-radius: 9px;
   background: rgba(253, 250, 243, 0.86);
+  contain: layout style paint;
   border: 1px solid rgba(191, 168, 130, 0.72);
   box-shadow: 0 2px 8px rgba(45, 28, 17, 0.06);
   font-size: 0.79rem;
@@ -826,6 +827,7 @@ input:focus-visible,
 }
 
 .last-move-toast.toast-flash {
+  will-change: transform, opacity;
   animation: toastPop 0.45s ease;
 }
 
@@ -929,7 +931,7 @@ input:focus-visible,
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     0 2px 0 #c6b79a,
     0 3px 5px rgba(26, 15, 8, 0.24);
-  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.1s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1070,19 +1072,38 @@ input:focus-visible,
   pointer-events: none;
   z-index: 10;
   will-change: transform, opacity;
-  animation: tileSparkFly 0.58s ease-out forwards;
 }
 
-.tile-spark.sp-0 { --sx: -24px; --sy: -20px; }
-.tile-spark.sp-1 { --sx: 24px; --sy: -18px; }
-.tile-spark.sp-2 { --sx: -26px; --sy: 8px; }
-.tile-spark.sp-3 { --sx: 26px; --sy: 10px; }
-.tile-spark.sp-4 { --sx: -6px; --sy: -28px; }
-.tile-spark.sp-5 { --sx: 8px; --sy: 26px; }
+.tile-spark.sp-0 { animation: tileSparkFly0 0.58s ease-out forwards; }
+.tile-spark.sp-1 { animation: tileSparkFly1 0.58s ease-out forwards; }
+.tile-spark.sp-2 { animation: tileSparkFly2 0.58s ease-out forwards; }
+.tile-spark.sp-3 { animation: tileSparkFly3 0.58s ease-out forwards; }
+.tile-spark.sp-4 { animation: tileSparkFly4 0.58s ease-out forwards; }
+.tile-spark.sp-5 { animation: tileSparkFly5 0.58s ease-out forwards; }
 
-@keyframes tileSparkFly {
+@keyframes tileSparkFly0 {
   0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
-  100% { transform: translate3d(calc(-50% + var(--sx)), calc(-50% + var(--sy)), 0) scale(0.15); opacity: 0; }
+  100% { transform: translate3d(calc(-50% - 24px), calc(-50% - 20px), 0) scale(0.15); opacity: 0; }
+}
+@keyframes tileSparkFly1 {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% + 24px), calc(-50% - 18px), 0) scale(0.15); opacity: 0; }
+}
+@keyframes tileSparkFly2 {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% - 26px), calc(-50% + 8px), 0) scale(0.15); opacity: 0; }
+}
+@keyframes tileSparkFly3 {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% + 26px), calc(-50% + 10px), 0) scale(0.15); opacity: 0; }
+}
+@keyframes tileSparkFly4 {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% - 6px), calc(-50% - 28px), 0) scale(0.15); opacity: 0; }
+}
+@keyframes tileSparkFly5 {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% + 8px), calc(-50% + 26px), 0) scale(0.15); opacity: 0; }
 }
 
 .float-paren-badge {
@@ -1389,7 +1410,13 @@ input:focus-visible,
   to { transform: translate3d(110%, 0, 0); }
 }
 
+#scoreboard-panel,
+#log-panel {
+  contain: layout style paint;
+}
+
 .score-card.bot-thinking .score-dot {
+  will-change: transform, opacity;
   animation: botDotBreath 1.25s ease-in-out infinite;
 }
 
@@ -2627,6 +2654,7 @@ input:focus-visible,
 }
 
 .deck-badge-btn.deck-bump {
+  will-change: transform, opacity;
   animation: deckBump 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
@@ -2850,9 +2878,19 @@ input:focus-visible,
   }
 
   .board-grid {
+    transform: translateZ(0);
     box-shadow:
       inset 0 1px 0 rgba(240, 211, 152, 0.38),
       0 8px 18px rgba(43, 28, 16, 0.28);
+  }
+
+  .score-card.turn-sweep::after {
+    display: none;
+    animation: none;
+  }
+
+  .score-card.bot-thinking .score-dot {
+    animation: none;
   }
 
   .board-cell {
@@ -2915,7 +2953,7 @@ input:focus-visible,
   }
   .board-cell,
   .game-card {
-    transition: transform 0.1s ease, border-color 0.12s ease, opacity 0.12s ease;
+    transition: transform 0.1s ease;
   }
   .expr-token {
     min-height: 36px;

@@ -84,7 +84,7 @@
       val.className = 'card-face-val';
       val.textContent = label;
       btn.appendChild(val);
-      return;
+      return val;
     }
     const tl = document.createElement('span');
     tl.className = 'card-corner tl card-pip';
@@ -100,6 +100,7 @@
     btn.appendChild(tl);
     btn.appendChild(val);
     btn.appendChild(br);
+    return val;
   }
 
   function renderDiscardModal() {
@@ -338,72 +339,47 @@
       ui.lastToastKey = toastKey;
       el.classList.remove('toast-flash');
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          el.classList.add('toast-flash');
-        });
+        if (!el.isConnected) return;
+        el.classList.add('toast-flash');
+        el.addEventListener('animationend', () => {
+          el.classList.remove('toast-flash');
+        }, { once: true });
       });
     }
   }
 
-  function renderScoreboard() {
-    const list = $('players-list');
+  function buildScoreboardDOM(game, list, spectator, maxP, hasTimer, sbKey) {
     list.innerHTML = '';
-    $('scoreboard-title').textContent = App.getGame().teamMode ? 'Takımlar' : 'Oyuncular';
-    $('scoreboard-panel').classList.toggle('is-solo-header', !App.getGame().teamMode);
-
-    // Remove previous teams bar if exists
     const oldBar = document.querySelector('.teams-bar');
     if (oldBar) oldBar.remove();
 
-    if (App.getGame().teamMode) {
+    const teamEls = [];
+    if (game.teamMode) {
       const bar = document.createElement('div');
       bar.className = 'teams-bar';
-      for (let t = 0; t < App.getGame().teams.length; t++) {
-        const tm = App.getGame().teams[t];
+      for (let t = 0; t < game.teams.length; t++) {
+        const tm = game.teams[t];
         const pill = document.createElement('div');
         pill.className = 'team-pill';
         pill.style.background = App.safeHexColor(tm.color && tm.color.soft, '#eff6ff');
         pill.style.borderColor = App.safeHexColor(tm.color && tm.color.hex, '#2563eb');
         pill.style.color = App.safeHexColor(tm.color && tm.color.ink, '#1e3a8a');
-        pill.innerHTML = '<span>' + App.escapeHtml(tm.name) + '</span><span>' + (Number(tm.claimedCount) | 0) + ' kare</span>';
+        const labelEl = document.createElement('span');
+        labelEl.textContent = tm.name;
+        const cntEl = document.createElement('span');
+        pill.appendChild(labelEl);
+        pill.appendChild(cntEl);
         bar.appendChild(pill);
+        teamEls.push({ labelEl, cntEl });
       }
       list.parentNode.insertBefore(bar, list);
     }
 
-    let justEarnedPlayerIdx = -1;
-    let latestEntry = null;
-    const logArr = App.getGame().moveLog || [];
-    for (let li = 0; li < logArr.length; li++) {
-      if (logArr[li].type !== 'reshuffle') {
-        latestEntry = logArr[li];
-        break;
-      }
-    }
-    if (latestEntry && latestEntry.earnedParen) {
-      const earnKey = latestEntry.turn + ':' + latestEntry.playerIndex + ':' + logArr.length;
-      if (earnKey !== ui.lastParenEarnKey) {
-        ui.lastParenEarnKey = earnKey;
-        justEarnedPlayerIdx = latestEntry.playerIndex;
-      }
-    }
-
-    const turnKey = App.getGame().turnNumber + ':' + App.getGame().currentPlayerIndex;
-    const shouldSweep = !App.isGameEnded() && ui.lastTurnSweepKey !== undefined && ui.lastTurnSweepKey !== turnKey && !prefersReducedMotion();
-    ui.lastTurnSweepKey = turnKey;
-
-    for (let i = 0; i < App.getGame().players.length; i++) {
-      const p = App.getGame().players[i];
-      const isActive = !App.isGameEnded() && i === App.getGame().currentPlayerIndex;
-
+    const cards = [];
+    for (let i = 0; i < game.players.length; i++) {
+      const p = game.players[i];
       const card = document.createElement('div');
-      card.className = 'score-card' + (isActive ? ' active' : '');
-      if (isActive && shouldSweep) card.classList.add('turn-sweep');
-      if (isActive && (p.isBot || ui.isBotThinking)) card.classList.add('bot-thinking');
-      if (isActive) {
-        card.style.borderColor = p.color.hex;
-        card.style.boxShadow = '0 0 0 2px ' + p.color.soft;
-      }
+      card.className = 'score-card';
 
       const top = document.createElement('div');
       top.className = 'score-top';
@@ -418,104 +394,264 @@
       const shapeBadge = document.createElement('span');
       shapeBadge.className = 'cb-shape-badge';
       shapeBadge.setAttribute('aria-hidden', 'true');
-      shapeBadge.textContent = App.getPlayerShape(p.index, p.teamId, App.getGame().teamMode);
       shapeBadge.style.color = App.safeHexColor(p.color && p.color.hex, '#1f2937');
 
-      const name = document.createElement('span');
-      name.className = 'score-name';
-      name.textContent = App.displayPlayerName(p, i);
+      const nameEl = document.createElement('span');
+      nameEl.className = 'score-name';
+
+      const botBadge = document.createElement('span');
+      botBadge.className = 'bot-badge bot-icon-badge hidden';
+      botBadge.innerHTML = App.UI_ICONS.bot;
+      botBadge.setAttribute('aria-label', 'Bot');
+
+      const dcPill = document.createElement('span');
+      dcPill.className = 'seat-status-pill seat-dc-countdown hidden';
 
       nameWrap.appendChild(dot);
       nameWrap.appendChild(shapeBadge);
-      nameWrap.appendChild(name);
-      if (p.isBot) {
-        const b = document.createElement('span');
-        b.className = 'bot-badge bot-icon-badge';
-        b.innerHTML = App.UI_ICONS.bot;
-        b.title = 'Bot · ' + (DIFF_LABELS[p.botDifficulty] || 'Orta');
-        b.setAttribute('aria-label', 'Bot');
-        nameWrap.appendChild(b);
-      }
-      if (ui.onlineMode && ui.onlineRoom && ui.onlineRoom.seats && ui.onlineRoom.seats[i]) {
-        const rs = ui.onlineRoom.seats[i];
-        if (!rs.isBot && !rs.connected && !rs.botTakenOver) {
-          const dc = document.createElement('span');
-          dc.className = 'seat-status-pill seat-dc-countdown';
-          if (rs.disconnectDeadlineTs) {
-            dc.dataset.dcDeadline = String(rs.disconnectDeadlineTs);
-            const remSec = Math.max(0, Math.ceil((rs.disconnectDeadlineTs - Date.now()) / 1000));
-            dc.innerHTML = App.UI_ICONS.clock + ' ' + remSec + ' sn';
-          } else {
-            dc.innerHTML = App.UI_ICONS.clock + ' Bağlantı yok';
-          }
-          nameWrap.appendChild(dc);
-        }
-      }
+      nameWrap.appendChild(nameEl);
+      nameWrap.appendChild(botBadge);
+      nameWrap.appendChild(dcPill);
 
-      const count = document.createElement('span');
-      count.className = 'score-count';
-      count.textContent = p.claimedCount + ' kare';
+      const countEl = document.createElement('span');
+      countEl.className = 'score-count';
 
       top.appendChild(nameWrap);
-      top.appendChild(count);
+      top.appendChild(countEl);
 
-      const maxP = App.getGame().maxParens || App.getGame().initialParens;
       const parensRow = document.createElement('div');
       parensRow.className = 'score-parens';
-      parensRow.setAttribute('aria-label', 'Parantez hakkı: ' + p.parensLeft + '/' + maxP);
+      const parenChips = [];
       for (let k = 0; k < maxP; k++) {
         const chip = document.createElement('span');
-        chip.className = 'paren-chip' + (k >= p.parensLeft ? ' spent' : '');
-        if (i === justEarnedPlayerIdx && k === p.parensLeft - 1 && !prefersReducedMotion()) {
-          chip.classList.add('paren-earn-pop');
-        }
+        chip.className = 'paren-chip';
         chip.textContent = '()';
         chip.setAttribute('aria-hidden', 'true');
         parensRow.appendChild(chip);
+        parenChips.push(chip);
       }
-      if (App.getGame().turnTimeLimit > 0 && !p.isBot) {
-        const bankChip = document.createElement('span');
-        bankChip.className = 'bank-chip';
-        bankChip.textContent = '+' + Math.max(0, Math.ceil((p.timeBankMs || 0) / 1000)) + 's';
+
+      let bankChip = null;
+      if (hasTimer) {
+        bankChip = document.createElement('span');
+        bankChip.className = 'bank-chip hidden';
         bankChip.title = 'Kalan ek süre havuzu';
         parensRow.appendChild(bankChip);
       }
-      if (p.wasDisqualified) {
-        const tWarn = document.createElement('span');
-        tWarn.className = 'timeout-badge';
-        tWarn.textContent = p.isBot ? 'Bot devraldı' : 'Elendi';
-        tWarn.title = '3 ardışık süre aşımı';
-        parensRow.appendChild(tWarn);
-      } else if ((p.consecutiveTimeouts || 0) > 0) {
-        const tWarn = document.createElement('span');
-        tWarn.className = 'timeout-badge';
-        tWarn.innerHTML = App.UI_ICONS.clock + ' ' + (Number(p.consecutiveTimeouts) | 0) + '/3';
-        tWarn.title = 'Ardışık süre aşımı';
-        parensRow.appendChild(tWarn);
-      }
+
+      const timeoutBadge = document.createElement('span');
+      timeoutBadge.className = 'timeout-badge hidden';
+      parensRow.appendChild(timeoutBadge);
 
       card.appendChild(top);
       card.appendChild(parensRow);
 
-      if (App.isSpectatorMode()) {
+      const miniNumEls = [];
+      const miniOpEls = [];
+      if (spectator) {
         const mini = document.createElement('div');
         mini.className = 'mini-hand';
-        for (let k = 0; k < p.handNums.length; k++) {
+        for (let k = 0; k < E.HAND_NUMBER_COUNT; k++) {
           const mc = document.createElement('span');
           mc.className = 'mini-card';
-          mc.textContent = String(p.handNums[k].value);
           mini.appendChild(mc);
+          miniNumEls.push(mc);
         }
-        for (let k = 0; k < p.handOps.length; k++) {
+        for (let k = 0; k < E.HAND_OPERATOR_COUNT; k++) {
           const mc = document.createElement('span');
           mc.className = 'mini-card op';
-          mc.textContent = E.displayOp(p.handOps[k].value);
           mini.appendChild(mc);
+          miniOpEls.push(mc);
         }
         card.appendChild(mini);
       }
 
       list.appendChild(card);
+      cards.push({
+        card, dot, shapeBadge, nameEl, botBadge, dcPill,
+        countEl, parensRow, parenChips, bankChip, timeoutBadge,
+        miniNumEls, miniOpEls, lastDcKey: ''
+      });
+    }
+
+    ui.scoreboardDom = { key: sbKey, teamEls, cards };
+  }
+
+  function renderScoreboard() {
+    const game = App.getGame();
+    const list = $('players-list');
+    $('scoreboard-title').textContent = game.teamMode ? 'Takımlar' : 'Oyuncular';
+    $('scoreboard-panel').classList.toggle('is-solo-header', !game.teamMode);
+
+    const spectator = App.isSpectatorMode();
+    const maxP = game.maxParens || game.initialParens;
+    const hasTimer = game.turnTimeLimit > 0;
+    const sbKey = [game.players.length, game.teamMode ? 1 : 0, spectator ? 1 : 0, maxP, hasTimer ? 1 : 0].join(':');
+
+    if (!ui.scoreboardDom || ui.scoreboardDom.key !== sbKey || list.children.length !== game.players.length) {
+      buildScoreboardDOM(game, list, spectator, maxP, hasTimer, sbKey);
+    }
+
+    const dom = ui.scoreboardDom;
+    if (game.teamMode) {
+      for (let t = 0; t < dom.teamEls.length; t++) {
+        const tm = game.teams[t];
+        const nextCnt = (Number(tm.claimedCount) | 0) + ' kare';
+        if (dom.teamEls[t].cntEl.textContent !== nextCnt) dom.teamEls[t].cntEl.textContent = nextCnt;
+        if (dom.teamEls[t].labelEl.textContent !== tm.name) dom.teamEls[t].labelEl.textContent = tm.name;
+      }
+    }
+
+    let justEarnedPlayerIdx = -1;
+    let latestEntry = null;
+    const logArr = game.moveLog || [];
+    for (let li = 0; li < logArr.length; li++) {
+      if (logArr[li].type !== 'reshuffle') {
+        latestEntry = logArr[li];
+        break;
+      }
+    }
+    if (latestEntry && latestEntry.earnedParen) {
+      const earnKey = latestEntry.turn + ':' + latestEntry.playerIndex + ':' + logArr.length;
+      if (earnKey !== ui.lastParenEarnKey) {
+        ui.lastParenEarnKey = earnKey;
+        justEarnedPlayerIdx = latestEntry.playerIndex;
+      }
+    }
+
+    const turnKey = game.turnNumber + ':' + game.currentPlayerIndex;
+    const shouldSweep = !App.isGameEnded() && ui.lastTurnSweepKey !== undefined && ui.lastTurnSweepKey !== turnKey && !prefersReducedMotion();
+    ui.lastTurnSweepKey = turnKey;
+
+    for (let i = 0; i < game.players.length; i++) {
+      const p = game.players[i];
+      const slot = dom.cards[i];
+      const isActive = !App.isGameEnded() && i === game.currentPlayerIndex;
+
+      slot.card.classList.toggle('active', isActive);
+      slot.card.classList.toggle('bot-thinking', isActive && (p.isBot || ui.isBotThinking));
+      if (isActive && shouldSweep) {
+        slot.card.classList.remove('turn-sweep');
+        requestAnimationFrame(() => {
+          if (!slot.card.isConnected) return;
+          slot.card.classList.add('turn-sweep');
+          slot.card.addEventListener('animationend', () => {
+            slot.card.classList.remove('turn-sweep');
+          }, { once: true });
+        });
+      } else if (!isActive) {
+        slot.card.classList.remove('turn-sweep');
+      }
+      if (isActive) {
+        if (slot.card.style.borderColor !== p.color.hex) slot.card.style.borderColor = p.color.hex;
+        const nextShadow = '0 0 0 2px ' + p.color.soft;
+        if (slot.card.style.boxShadow !== nextShadow) slot.card.style.boxShadow = nextShadow;
+      } else {
+        if (slot.card.style.borderColor) slot.card.style.borderColor = '';
+        if (slot.card.style.boxShadow) slot.card.style.boxShadow = '';
+      }
+
+      if (slot.dot.style.background !== p.color.hex) slot.dot.style.background = p.color.hex;
+      const nextShape = App.getPlayerShape(p.index, p.teamId, game.teamMode);
+      if (slot.shapeBadge.textContent !== nextShape) slot.shapeBadge.textContent = nextShape;
+      const nextName = App.displayPlayerName(p, i);
+      if (slot.nameEl.textContent !== nextName) slot.nameEl.textContent = nextName;
+
+      slot.botBadge.classList.toggle('hidden', !p.isBot);
+      if (p.isBot) {
+        const nextBotTitle = 'Bot · ' + (DIFF_LABELS[p.botDifficulty] || 'Orta');
+        if (slot.botBadge.title !== nextBotTitle) slot.botBadge.title = nextBotTitle;
+      }
+
+      let showDc = false;
+      if (ui.onlineMode && ui.onlineRoom && ui.onlineRoom.seats && ui.onlineRoom.seats[i]) {
+        const rs = ui.onlineRoom.seats[i];
+        if (!rs.isBot && !rs.connected && !rs.botTakenOver) {
+          showDc = true;
+          const dcKey = rs.disconnectDeadlineTs ? String(rs.disconnectDeadlineTs) : 'offline';
+          if (slot.lastDcKey !== dcKey) {
+            slot.lastDcKey = dcKey;
+            if (rs.disconnectDeadlineTs) {
+              slot.dcPill.dataset.dcDeadline = String(rs.disconnectDeadlineTs);
+              const remSec = Math.max(0, Math.ceil((rs.disconnectDeadlineTs - Date.now()) / 1000));
+              slot.dcPill.innerHTML = App.UI_ICONS.clock + ' ' + remSec + ' sn';
+            } else {
+              delete slot.dcPill.dataset.dcDeadline;
+              slot.dcPill.innerHTML = App.UI_ICONS.clock + ' Bağlantı yok';
+            }
+          }
+        }
+      }
+      if (!showDc) slot.lastDcKey = '';
+      slot.dcPill.classList.toggle('hidden', !showDc);
+
+      const nextCount = p.claimedCount + ' kare';
+      if (slot.countEl.textContent !== nextCount) slot.countEl.textContent = nextCount;
+
+      const nextParenAria = 'Parantez hakkı: ' + p.parensLeft + '/' + maxP;
+      if (slot.parensRow.getAttribute('aria-label') !== nextParenAria) {
+        slot.parensRow.setAttribute('aria-label', nextParenAria);
+      }
+      for (let k = 0; k < maxP; k++) {
+        const chip = slot.parenChips[k];
+        chip.classList.toggle('spent', k >= p.parensLeft);
+        if (i === justEarnedPlayerIdx && k === p.parensLeft - 1 && !prefersReducedMotion()) {
+          chip.classList.add('paren-earn-pop');
+        } else {
+          chip.classList.remove('paren-earn-pop');
+        }
+      }
+
+      if (slot.bankChip) {
+        const showBank = hasTimer && !p.isBot;
+        slot.bankChip.classList.toggle('hidden', !showBank);
+        if (showBank) {
+          const nextBank = '+' + Math.max(0, Math.ceil((p.timeBankMs || 0) / 1000)) + 's';
+          if (slot.bankChip.textContent !== nextBank) slot.bankChip.textContent = nextBank;
+        }
+      }
+
+      if (p.wasDisqualified) {
+        slot.timeoutBadge.classList.remove('hidden');
+        const nextDisq = p.isBot ? 'Bot devraldı' : 'Elendi';
+        if (slot.timeoutBadge.textContent !== nextDisq) slot.timeoutBadge.textContent = nextDisq;
+        slot.timeoutBadge.title = '3 ardışık süre aşımı';
+      } else if ((p.consecutiveTimeouts || 0) > 0) {
+        slot.timeoutBadge.classList.remove('hidden');
+        const tCount = Number(p.consecutiveTimeouts) | 0;
+        const nextHtml = App.UI_ICONS.clock + ' ' + tCount + '/3';
+        if (slot.timeoutBadge.dataset.tc !== String(tCount)) {
+          slot.timeoutBadge.dataset.tc = String(tCount);
+          slot.timeoutBadge.innerHTML = nextHtml;
+        }
+        slot.timeoutBadge.title = 'Ardışık süre aşımı';
+      } else {
+        slot.timeoutBadge.classList.add('hidden');
+        delete slot.timeoutBadge.dataset.tc;
+      }
+
+      if (spectator) {
+        for (let k = 0; k < slot.miniNumEls.length; k++) {
+          const el = slot.miniNumEls[k];
+          if (k < p.handNums.length) {
+            const v = String(p.handNums[k].value);
+            if (el.textContent !== v) el.textContent = v;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+        for (let k = 0; k < slot.miniOpEls.length; k++) {
+          const el = slot.miniOpEls[k];
+          if (k < p.handOps.length) {
+            const v = E.displayOp(p.handOps[k].value);
+            if (el.textContent !== v) el.textContent = v;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      }
     }
     syncDisconnectCountdownLoop();
   }
@@ -572,6 +708,8 @@
     ui.cellsByValue = new Map();
     ui.highlightedCells = [];
     ui.lastAnimatedMoveKey = null;
+    ui.scoreboardDom = null;
+    ui.lastHandHideCards = null;
 
     const corner = document.createElement('div');
     grid.appendChild(corner);
@@ -709,6 +847,10 @@
 
     if (pendingAnim) {
       const { btn, isSteal, sealLevel, earnedParen } = pendingAnim;
+      if (btn._animTimer) {
+        clearTimeout(btn._animTimer);
+        btn._animTimer = null;
+      }
       btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
       const staleSb = sealLevel > 0 ? btn.querySelector('.seal-badges') : null;
       if (staleSb) staleSb.classList.remove('seal-stamp-in');
@@ -720,13 +862,15 @@
           width: btn.offsetWidth,
           height: btn.offsetHeight
         };
+        btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
         btn.classList.add(isSteal ? 'tile-steal-pop' : 'tile-claim-pop');
         spawnTileRipple(btn, rect);
         if (isSteal) spawnStealSparks(btn, rect);
         const sb = sealLevel > 0 ? btn.querySelector('.seal-badges') : null;
         if (sb) sb.classList.add('seal-stamp-in');
         if (earnedParen) spawnFloatParen(btn);
-        setTimeout(() => {
+        btn._animTimer = setTimeout(() => {
+          btn._animTimer = null;
           btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
           if (sb) sb.classList.remove('seal-stamp-in');
         }, 620);
@@ -1280,74 +1424,120 @@
     let dealIdx = 0;
 
     const numsWrap = $('hand-nums');
-    numsWrap.innerHTML = '';
-    let freeNums = 0;
-
-    for (let i = 0; i < handNums.length; i++) {
-      const card = handNums[i];
-      const isUsed = !ui.swapMode && !hideCards && usedIds.has(card.id);
-      if (!isUsed) freeNums++;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      if (hideCards) {
-        btn.className = 'game-card card-back';
-        btn.textContent = '';
-        btn.setAttribute('aria-label', 'Gizli kart');
-        btn.disabled = true;
-      } else {
-        btn.className = 'game-card num-card';
-        btn.dataset.cardId = card.id;
-        fillCardFace(btn, String(card.value), false);
-        btn.setAttribute('aria-label', 'Sayı kartı: ' + card.value);
-        if (animateDeals && !seenCardIds.has(card.id)) {
-          btn.classList.add(dealClass, 'deal-d' + Math.min(dealIdx++, 7));
-          seenCardIds.add(card.id);
-        }
-        if (isUsed) btn.classList.add('used');
-        if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
-        btn.disabled = locked || isUsed;
-        btn.addEventListener('click', () => {
-          App.handleCardClick(card);
-        });
-      }
-      numsWrap.appendChild(btn);
-    }
-
     const opsWrap = $('hand-ops');
-    opsWrap.innerHTML = '';
+    let freeNums = 0;
     let freeOps = 0;
+    const canReuse =
+      !animateDeals &&
+      !ui.swapMode &&
+      ui.lastHandHideCards === hideCards &&
+      numsWrap.children.length === handNums.length &&
+      opsWrap.children.length === handOps.length;
 
-    for (let i = 0; i < handOps.length; i++) {
-      const card = handOps[i];
-      const isUsed = !ui.swapMode && !hideCards && usedIds.has(card.id);
-      if (!isUsed) freeOps++;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
+    if (canReuse) {
       if (hideCards) {
-        btn.className = 'game-card op-card card-back';
-        btn.textContent = '';
-        btn.setAttribute('aria-label', 'Gizli kart');
-        btn.disabled = true;
+        freeNums = handNums.length;
+        freeOps = handOps.length;
       } else {
-        btn.className = 'game-card op-card';
-        btn.dataset.cardId = card.id;
-        fillCardFace(btn, E.displayOp(card.value), true);
-        btn.setAttribute('aria-label', 'Operatör kartı: ' + E.displayOp(card.value));
-        if (animateDeals && !seenCardIds.has(card.id)) {
-          btn.classList.add(dealClass, 'deal-d' + Math.min(dealIdx++, 7));
-          seenCardIds.add(card.id);
+        for (let i = 0; i < handNums.length; i++) {
+          const card = handNums[i];
+          const btn = numsWrap.children[i];
+          const isUsed = usedIds.has(card.id);
+          if (!isUsed) freeNums++;
+          btn._card = card;
+          if (btn.dataset.cardId !== card.id) btn.dataset.cardId = card.id;
+          const lbl = String(card.value);
+          if (btn._valEl && btn._valEl.textContent !== lbl) btn._valEl.textContent = lbl;
+          const aria = 'Sayı kartı: ' + lbl;
+          if (btn.getAttribute('aria-label') !== aria) btn.setAttribute('aria-label', aria);
+          btn.classList.toggle('used', isUsed);
+          btn.classList.remove('swap-selected', 'card-deal-in', 'card-flip-reveal');
+          btn.disabled = locked || isUsed;
         }
-        if (isUsed) btn.classList.add('used');
-        if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
-        btn.disabled = locked || isUsed;
-        btn.addEventListener('click', () => {
-          App.handleCardClick(card);
-        });
+        for (let i = 0; i < handOps.length; i++) {
+          const card = handOps[i];
+          const btn = opsWrap.children[i];
+          const isUsed = usedIds.has(card.id);
+          if (!isUsed) freeOps++;
+          btn._card = card;
+          if (btn.dataset.cardId !== card.id) btn.dataset.cardId = card.id;
+          const lbl = E.displayOp(card.value);
+          if (btn._valEl && btn._valEl.textContent !== lbl) btn._valEl.textContent = lbl;
+          const aria = 'Operatör kartı: ' + lbl;
+          if (btn.getAttribute('aria-label') !== aria) btn.setAttribute('aria-label', aria);
+          btn.classList.toggle('used', isUsed);
+          btn.classList.remove('swap-selected', 'card-deal-in', 'card-flip-reveal');
+          btn.disabled = locked || isUsed;
+        }
       }
-      opsWrap.appendChild(btn);
+    } else {
+      numsWrap.innerHTML = '';
+      for (let i = 0; i < handNums.length; i++) {
+        const card = handNums[i];
+        const isUsed = !ui.swapMode && !hideCards && usedIds.has(card.id);
+        if (!isUsed) freeNums++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (hideCards) {
+          btn.className = 'game-card card-back';
+          btn.textContent = '';
+          btn.setAttribute('aria-label', 'Gizli kart');
+          btn.disabled = true;
+        } else {
+          btn.className = 'game-card num-card';
+          btn.dataset.cardId = card.id;
+          btn._card = card;
+          btn._valEl = fillCardFace(btn, String(card.value), false);
+          btn.setAttribute('aria-label', 'Sayı kartı: ' + card.value);
+          if (animateDeals && !seenCardIds.has(card.id)) {
+            btn.classList.add(dealClass, 'deal-d' + Math.min(dealIdx++, 7));
+            seenCardIds.add(card.id);
+          }
+          if (isUsed) btn.classList.add('used');
+          if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
+          btn.disabled = locked || isUsed;
+          btn.addEventListener('click', () => {
+            if (btn._card) App.handleCardClick(btn._card);
+          });
+        }
+        numsWrap.appendChild(btn);
+      }
+
+      opsWrap.innerHTML = '';
+      for (let i = 0; i < handOps.length; i++) {
+        const card = handOps[i];
+        const isUsed = !ui.swapMode && !hideCards && usedIds.has(card.id);
+        if (!isUsed) freeOps++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (hideCards) {
+          btn.className = 'game-card op-card card-back';
+          btn.textContent = '';
+          btn.setAttribute('aria-label', 'Gizli kart');
+          btn.disabled = true;
+        } else {
+          btn.className = 'game-card op-card';
+          btn.dataset.cardId = card.id;
+          btn._card = card;
+          btn._valEl = fillCardFace(btn, E.displayOp(card.value), true);
+          btn.setAttribute('aria-label', 'Operatör kartı: ' + E.displayOp(card.value));
+          if (animateDeals && !seenCardIds.has(card.id)) {
+            btn.classList.add(dealClass, 'deal-d' + Math.min(dealIdx++, 7));
+            seenCardIds.add(card.id);
+          }
+          if (isUsed) btn.classList.add('used');
+          if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
+          btn.disabled = locked || isUsed;
+          btn.addEventListener('click', () => {
+            if (btn._card) App.handleCardClick(btn._card);
+          });
+        }
+        opsWrap.appendChild(btn);
+      }
     }
+    ui.lastHandHideCards = hideCards;
 
     if ($('num-left-label')) $('num-left-label').textContent = hideCards ? '?/5' : (freeNums + '/' + handNums.length);
     if ($('op-left-label')) $('op-left-label').textContent = hideCards ? '?/3' : (freeOps + '/' + handOps.length);

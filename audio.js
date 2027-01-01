@@ -3,6 +3,7 @@
 
   const PREFS_KEY = 'islem_dortlu_prefs_v1';
   let prefs = { sound: true, haptics: true };
+  let hapticsSuppressed = false;
   let ctx = null;
   let gestureUnlocked = false;
   let audioUnlocked = false;
@@ -104,7 +105,7 @@
   }
 
   function vibrate(pattern) {
-    if (!prefs.haptics || !gestureUnlocked) return;
+    if (!prefs.haptics || hapticsSuppressed || !gestureUnlocked) return;
     try {
       const capHaptics = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Haptics;
       if (capHaptics && typeof capHaptics.impact === 'function') {
@@ -176,6 +177,9 @@
     setHapticsEnabled: (enabled) => {
       prefs.haptics = Boolean(enabled);
       savePrefs();
+    },
+    setHapticsSuppressed: (flag) => {
+      hapticsSuppressed = Boolean(flag);
     },
     suspend: suspendContext,
 
