@@ -29,6 +29,7 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.webp': 'image/webp'
 };
@@ -92,6 +93,9 @@ function createStaticServer(rootDir, opts) {
   for (const rel of ALLOWED_PUBLIC_FILES) loadStaticAsset(rel);
   loadStaticAsset('icons/icon-192.png');
   loadStaticAsset('icons/icon-512.png');
+  loadStaticAsset('textures/linen.jpg');
+  loadStaticAsset('textures/walnut.jpg');
+  loadStaticAsset('textures/card-back.svg');
 
   return http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -125,7 +129,8 @@ function createStaticServer(rootDir, opts) {
     const rel = reqPath.replace(/^\/+/, '');
 
     const isIcon = /^icons\/[a-z0-9_-]+\.png$/i.test(rel);
-    if (!ALLOWED_PUBLIC_FILES.has(rel) && !isIcon) {
+    const isTexture = /^textures\/[a-z0-9_-]+\.(?:jpg|svg|png|webp)$/i.test(rel);
+    if (!ALLOWED_PUBLIC_FILES.has(rel) && !isIcon && !isTexture) {
       res.writeHead(404);
       res.end('Not Found');
       return;

@@ -58,10 +58,10 @@
   };
 
   const PLAYER_COLORS = [
-    { id: 'blue', name: 'Mavi', hex: '#2563EB', soft: '#DBEAFE', border: '#1D4ED8', ink: '#1E3A8A' },
-    { id: 'red', name: 'Kırmızı', hex: '#DC2626', soft: '#FEE2E2', border: '#B91C1C', ink: '#7F1D1D' },
-    { id: 'green', name: 'Yeşil', hex: '#047857', soft: '#D1FAE5', border: '#065F46', ink: '#064E3B' },
-    { id: 'purple', name: 'Mor', hex: '#7C3AED', soft: '#EDE9FE', border: '#6D28D9', ink: '#4C1D95' }
+    { id: 'blue', name: 'Mavi', hex: '#2456A8', soft: '#DBEAFE', border: '#1A3F7D', ink: '#1A3668' },
+    { id: 'red', name: 'Kırmızı', hex: '#C84630', soft: '#FEE2E2', border: '#9A3321', ink: '#7D2719' },
+    { id: 'green', name: 'Yeşil', hex: '#0D7A58', soft: '#D1FAE5', border: '#095A40', ink: '#074732' },
+    { id: 'purple', name: 'Mor', hex: '#6D3FA8', soft: '#EDE9FE', border: '#522E80', ink: '#3F2263' }
   ];
 
   const TEAM_COLORS = [

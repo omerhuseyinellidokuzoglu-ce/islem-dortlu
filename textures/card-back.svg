@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300" role="img" aria-label="İşlem Dörtlüsü kart arkası">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#533927"/>
+      <stop offset="100%" stop-color="#382519"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3c57b"/>
+      <stop offset="100%" stop-color="#b48a3e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer ivory cardstock margin -->
+  <rect x="0" y="0" width="200" height="300" rx="14" fill="#f6efe2"/>
+  <!-- Matte walnut interior -->
+  <rect x="8" y="8" width="184" height="284" rx="9" fill="url(#bg)"/>
+  <!-- Single hairline brushed-brass frame -->
+  <rect x="16" y="16" width="168" height="268" rx="6" fill="none" stroke="url(#gold)" stroke-width="1.25" stroke-opacity="0.72"/>
+
+  <!-- Subtle corner operator glyphs -->
+  <g fill="#e3c57b" fill-opacity="0.55" font-family="Georgia, Cambria, serif" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central">
+    <text x="32" y="34">+</text>
+    <text x="168" y="34">−</text>
+    <text x="32" y="266">×</text>
+    <text x="168" y="266">÷</text>
+  </g>
+
+  <!-- Faint hairline diagonal axis -->
+  <line x1="42" y1="208" x2="158" y2="92" stroke="#e3c57b" stroke-width="1" stroke-opacity="0.28" stroke-dasharray="3 4"/>
+
+  <!-- Diagonal 4-in-a-row motif (bottom-left to top-right) -->
+  <!-- 1: Warm ivory outlined square -->
+  <rect x="44" y="178" width="26" height="26" rx="5" fill="none" stroke="#f0e4ce" stroke-width="2" stroke-opacity="0.88"/>
+
+  <!-- 2: Muted cobalt ceramic square -->
+  <rect x="73" y="149" width="26" height="26" rx="5" fill="#2a5caa" stroke="#6f97d8" stroke-width="1"/>
+
+  <!-- 3: Terracotta ceramic square -->
+  <rect x="102" y="120" width="26" height="26" rx="5" fill="#c84630" stroke="#e88a78" stroke-width="1"/>
+
+  <!-- 4: Gold-framed sealed ceramic square with subtle shield -->
+  <rect x="131" y="91" width="26" height="26" rx="5" fill="#4b3424" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M144 97.5l6 2.5v4.3c0 3.7-2.6 6.7-6 8.2-3.4-1.5-6-4.5-6-8.2V100l6-2.5z" fill="url(#gold)" fill-opacity="0.92"/>
+</svg>

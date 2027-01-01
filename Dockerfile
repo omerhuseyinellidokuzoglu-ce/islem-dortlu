@@ -9,6 +9,7 @@ RUN cd server && npm ci --omit=dev
 # Copy static client assets
 COPY index.html styles.css engine.js bot.js audio.js tutorial.js online.js app.js ui-render.js ui-online.js privacy.html manifest.json service-worker.js ./
 COPY icons/ ./icons/
+COPY textures/ ./textures/
 
 # Copy server source
 COPY server/http.js server/rooms.js server/server.js ./server/

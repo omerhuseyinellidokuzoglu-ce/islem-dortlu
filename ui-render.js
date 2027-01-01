@@ -3,6 +3,63 @@
 
   const App = window._MathGameApp;
   const { E, $, ui, uiPrefs, DIFF_LABELS } = App;
+  const seenCardIds = new Set();
+  const prefersReducedMotion = () =>
+    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function spawnStealSparks(btn) {
+    if (prefersReducedMotion()) return;
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'tile-spark sp-' + i;
+      sp.setAttribute('aria-hidden', 'true');
+      btn.appendChild(sp);
+      setTimeout(() => { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
+    }
+  }
+
+  function spawnFloatParen(btn) {
+    if (prefersReducedMotion()) return;
+    const badge = document.createElement('span');
+    badge.className = 'float-paren-badge';
+    badge.textContent = '+1 ()';
+    badge.setAttribute('aria-hidden', 'true');
+    btn.appendChild(badge);
+    setTimeout(() => { if (badge.parentNode) badge.parentNode.removeChild(badge); }, 1100);
+  }
+
+  function spawnVictoryConfetti() {
+    if (prefersReducedMotion()) return;
+    const modal = $('victory-modal');
+    if (!modal) return;
+    const prev = modal.querySelector('.confetti-layer');
+    if (prev) prev.remove();
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 24; i++) {
+      const bit = document.createElement('span');
+      bit.className = 'confetti-bit cb-' + (i % 6) + ' cl-' + (i % 8);
+      layer.appendChild(bit);
+    }
+    modal.appendChild(layer);
+    setTimeout(() => { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 2500);
+  }
+
+  function fillCardFace(btn, label) {
+    const tl = document.createElement('span');
+    tl.className = 'card-corner tl';
+    tl.textContent = label;
+    const val = document.createElement('span');
+    val.className = 'card-face-val';
+    val.textContent = label;
+    const br = document.createElement('span');
+    br.className = 'card-corner br';
+    br.textContent = label;
+    btn.appendChild(tl);
+    btn.appendChild(val);
+    btn.appendChild(br);
+  }
 
   function renderDiscardModal() {
     if (!App.getGame()) return;
@@ -551,6 +608,20 @@
         if (animateLastMove) {
           const isLast = Boolean(App.getGame().lastMoveCell && App.getGame().lastMoveCell.r === r && App.getGame().lastMoveCell.c === c);
           btn.classList.toggle('last-move-cell', isLast);
+          if (isLast && !prefersReducedMotion()) {
+            const topEntry = App.getGame().moveLog && App.getGame().moveLog[0];
+            btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
+            void btn.offsetWidth;
+            if (topEntry && topEntry.type === 'steal') {
+              btn.classList.add('tile-steal-pop');
+              spawnStealSparks(btn);
+            } else {
+              btn.classList.add('tile-claim-pop');
+            }
+            if (topEntry && topEntry.earnedParen) {
+              spawnFloatParen(btn);
+            }
+          }
         }
       }
     }
@@ -1069,6 +1140,12 @@
           ? (activeDisplayName + ' — Açık El (İzleyici)')
           : (hideCards ? (activeDisplayName + ' — Kapalı El') : 'Elindeki Kartlar')));
 
+    if (App.getGame().turnNumber === 1 && App.getGame().moveLog.length === 0) {
+      seenCardIds.clear();
+    }
+    const animateDeals = !hideCards && !prefersReducedMotion();
+    let dealIdx = 0;
+
     const numsWrap = $('hand-nums');
     numsWrap.innerHTML = '';
     let freeNums = 0;
@@ -1082,14 +1159,18 @@
       btn.type = 'button';
       if (hideCards) {
         btn.className = 'game-card card-back';
-        btn.textContent = '?';
+        btn.textContent = '';
         btn.setAttribute('aria-label', 'Gizli kart');
         btn.disabled = true;
       } else {
-        btn.className = 'game-card';
+        btn.className = 'game-card num-card';
         btn.dataset.cardId = card.id;
-        btn.textContent = String(card.value);
+        fillCardFace(btn, String(card.value));
         btn.setAttribute('aria-label', 'Sayı kartı: ' + card.value);
+        if (animateDeals && !seenCardIds.has(card.id)) {
+          btn.classList.add('card-deal-in', 'deal-d' + Math.min(dealIdx++, 7));
+          seenCardIds.add(card.id);
+        }
         if (isUsed) btn.classList.add('used');
         if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
         btn.disabled = locked || isUsed;
@@ -1113,14 +1194,18 @@
       btn.type = 'button';
       if (hideCards) {
         btn.className = 'game-card op-card card-back';
-        btn.textContent = '?';
+        btn.textContent = '';
         btn.setAttribute('aria-label', 'Gizli kart');
         btn.disabled = true;
       } else {
         btn.className = 'game-card op-card';
         btn.dataset.cardId = card.id;
-        btn.textContent = E.displayOp(card.value);
+        fillCardFace(btn, E.displayOp(card.value));
         btn.setAttribute('aria-label', 'Operatör kartı: ' + E.displayOp(card.value));
+        if (animateDeals && !seenCardIds.has(card.id)) {
+          btn.classList.add('card-deal-in', 'deal-d' + Math.min(dealIdx++, 7));
+          seenCardIds.add(card.id);
+        }
         if (isUsed) btn.classList.add('used');
         if (ui.swapMode && ui.swapSelectedIds.has(card.id)) btn.classList.add('swap-selected');
         btn.disabled = locked || isUsed;
@@ -1327,10 +1412,13 @@
       rematchBtn.textContent = 'Rövanş Başlat';
     } else {
       rematchBtn.classList.remove('hidden');
-      rematchBtn.textContent = 'Aynı Ayarlarla Yeniden';
+      rematchBtn.textContent = 'Tekrar Oyna';
     }
 
     App.openModal($('victory-modal'));
+    if (App.getGame().winner !== null || App.getGame().winnerTeam !== null) {
+      spawnVictoryConfetti();
+    }
   }
 
 
