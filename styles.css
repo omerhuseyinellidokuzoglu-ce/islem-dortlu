@@ -260,7 +260,6 @@ button,
   display: inline-block;
   vertical-align: -2px;
   flex-shrink: 0;
-  filter: drop-shadow(0 1px 1px rgba(20, 11, 5, 0.25));
 }
 
 .inline-shield + .inline-shield {
@@ -831,8 +830,8 @@ input:focus-visible,
 }
 
 @keyframes toastPop {
-  0% { transform: translateY(-4px) scale(0.985); opacity: 0.68; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0% { transform: translate3d(0, -4px, 0) scale(0.985); opacity: 0.68; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 
 @keyframes emotePop {
@@ -896,7 +895,6 @@ input:focus-visible,
   pointer-events: none;
   z-index: 8;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f3dc9b'/%3E%3Cstop offset='55%25' stop-color='%23c9a662'/%3E%3Cstop offset='100%25' stop-color='%238c6a2b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 15V5a3 3 0 0 1 3-3h10v4.2H6.8a.6.6 0 0 0-.6.6V15H2z' fill='url(%23g)' stroke='%23593f16' stroke-width='0.9'/%3E%3Ccircle cx='5.6' cy='5.6' r='1.1' fill='%23593f16' opacity='0.55'/%3E%3C/svg%3E") no-repeat center / contain;
-  filter: drop-shadow(0 1px 1.5px rgba(20, 10, 4, 0.55));
 }
 
 .board-bracket.tl { top: -2px; left: -2px; }
@@ -991,7 +989,6 @@ input:focus-visible,
   width: clamp(11px, calc(var(--cell-max) * 0.24), 14px);
   height: clamp(11px, calc(var(--cell-max) * 0.24), 14px);
   opacity: 1;
-  filter: drop-shadow(0 1px 1.5px rgba(18, 10, 5, 0.48));
 }
 
 .seal-badges .seal-icon + .seal-icon {
@@ -1003,9 +1000,9 @@ input:focus-visible,
 }
 
 @keyframes sealStampIn {
-  0% { transform: scale(1.75) translateY(-4px); opacity: 0; filter: brightness(1.45) drop-shadow(0 2px 4px rgba(18, 10, 5, 0.6)); }
-  62% { transform: scale(0.9); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% { transform: translate3d(0, -4px, 0) scale(1.75); opacity: 0; }
+  62% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 
 .board-cell.tile-locked-shake {
@@ -1026,23 +1023,25 @@ input:focus-visible,
 }
 
 .board-cell.tile-claim-pop {
+  will-change: transform, opacity;
   animation: tileClaimPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .board-cell.tile-steal-pop {
+  will-change: transform, opacity;
   animation: tileStealPop 0.56s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
 @keyframes tileClaimPop {
-  0% { transform: scale(0.78) translateY(-3px); }
-  55% { transform: scale(1.07); }
-  100% { transform: scale(1); }
+  0% { transform: translate3d(0, -3px, 0) scale(0.78); }
+  55% { transform: translate3d(0, 0, 0) scale(1.07); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes tileStealPop {
-  0% { transform: perspective(520px) rotateY(-88deg) scale(0.86); filter: brightness(1.32); }
-  52% { transform: perspective(520px) rotateY(10deg) scale(1.08); filter: brightness(1.1); }
-  78% { transform: perspective(520px) rotateY(-3deg) scale(0.99); filter: brightness(1); }
+  0% { transform: perspective(520px) rotateY(-88deg) scale(0.86); }
+  52% { transform: perspective(520px) rotateY(10deg) scale(1.08); }
+  78% { transform: perspective(520px) rotateY(-3deg) scale(0.99); }
   100% { transform: perspective(520px) rotateY(0deg) scale(1); }
 }
 
@@ -1052,6 +1051,7 @@ input:focus-visible,
   border: 2px solid rgba(212, 169, 87, 0.92);
   pointer-events: none;
   z-index: 9;
+  will-change: transform, opacity;
   animation: tileRippleOut 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -1069,6 +1069,7 @@ input:focus-visible,
   box-shadow: 0 0 6px #f59e0b;
   pointer-events: none;
   z-index: 10;
+  will-change: transform, opacity;
   animation: tileSparkFly 0.58s ease-out forwards;
 }
 
@@ -1080,15 +1081,15 @@ input:focus-visible,
 .tile-spark.sp-5 { --sx: 8px; --sy: 26px; }
 
 @keyframes tileSparkFly {
-  0% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.15); opacity: 0; }
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(calc(-50% + var(--sx)), calc(-50% + var(--sy)), 0) scale(0.15); opacity: 0; }
 }
 
 .float-paren-badge {
   position: absolute;
   top: -8px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   padding: 1px 6px;
   border-radius: 999px;
   background: linear-gradient(180deg, #faf0d4, #e5c678);
@@ -1100,13 +1101,14 @@ input:focus-visible,
   pointer-events: none;
   z-index: 12;
   box-shadow: 0 2px 8px rgba(113, 63, 18, 0.35);
+  will-change: transform, opacity;
   animation: floatParenUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes floatParenUp {
-  0% { transform: translate(-50%, 6px) scale(0.75); opacity: 0; }
-  22% { transform: translate(-50%, -4px) scale(1.1); opacity: 1; }
-  100% { transform: translate(-50%, -34px) scale(0.95); opacity: 0; }
+  0% { transform: translate3d(-50%, 6px, 0) scale(0.75); opacity: 0; }
+  22% { transform: translate3d(-50%, -4px, 0) scale(1.1); opacity: 1; }
+  100% { transform: translate3d(-50%, -34px, 0) scale(0.95); opacity: 0; }
 }
 
 .confetti-layer {
@@ -1125,6 +1127,7 @@ input:focus-visible,
   height: 14px;
   border-radius: 2px;
   opacity: 0.94;
+  will-change: transform, opacity;
   animation: confettiFall var(--dur, 2.2s) var(--delay, 0s) cubic-bezier(0.18, 0.72, 0.32, 1) forwards;
 }
 
@@ -1376,13 +1379,14 @@ input:focus-visible,
   position: absolute;
   inset: 0;
   background: linear-gradient(110deg, transparent 20%, rgba(235, 200, 118, 0.42) 50%, transparent 80%);
-  transform: translateX(-110%);
+  transform: translate3d(-110%, 0, 0);
   pointer-events: none;
+  will-change: transform, opacity;
   animation: turnSweep 0.54s ease-out forwards;
 }
 
 @keyframes turnSweep {
-  to { transform: translateX(110%); }
+  to { transform: translate3d(110%, 0, 0); }
 }
 
 .score-card.bot-thinking .score-dot {
@@ -1783,9 +1787,9 @@ input:focus-visible,
 }
 
 @keyframes tokenEnterPop {
-  0% { transform: scale(0.62) translateY(6px); opacity: 0.4; }
-  65% { transform: scale(1.08) translateY(-1px); opacity: 1; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+  0% { transform: translate3d(0, 6px, 0) scale(0.62); opacity: 0.4; }
+  65% { transform: translate3d(0, -1px, 0) scale(1.08); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 
 .expr-token.redundant {
@@ -2049,6 +2053,7 @@ input:focus-visible,
 }
 
 .card-deal-in {
+  will-change: transform, opacity;
   animation: cardDealIn 0.36s cubic-bezier(0.22, 1.25, 0.36, 1) backwards;
 }
 .deal-d0 { animation-delay: 0ms; }
@@ -2067,6 +2072,7 @@ input:focus-visible,
 }
 
 .card-flip-reveal {
+  will-change: transform, opacity;
   animation: cardFlipReveal 0.4s cubic-bezier(0.22, 1.22, 0.36, 1) backwards;
 }
 
@@ -2363,13 +2369,13 @@ input:focus-visible,
 }
 
 @keyframes modalSpringIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes modalSpringOut {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.96); }
 }
 
 .modal-header {
@@ -2626,7 +2632,7 @@ input:focus-visible,
 
 @keyframes deckBump {
   0% { transform: scale(1); }
-  45% { transform: scale(1.08); border-color: #c9a662; background: #f8efd9; }
+  45% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
 
@@ -2825,6 +2831,83 @@ input:focus-visible,
 }
 
 /* ==================== RESPONSIVE ==================== */
+@keyframes tileStealPopMobile {
+  0% { transform: scale(0.76); opacity: 0.72; }
+  55% { transform: scale(1.09); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cardDealInMobile {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.92) rotate(var(--fan-r, 0deg)); }
+  100% { opacity: 1; transform: translate3d(0, var(--fan-y, 0px), 0) scale(1) rotate(var(--fan-r, 0deg)); }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #faf6ed;
+  }
+
+  .board-grid {
+    box-shadow:
+      inset 0 1px 0 rgba(240, 211, 152, 0.38),
+      0 8px 18px rgba(43, 28, 16, 0.28);
+  }
+
+  .board-cell {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 1.5px 0 #c6b79a;
+  }
+
+  .board-cell.owned {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 1.5px 0 rgba(20, 12, 6, 0.44);
+  }
+
+  .board-cell.eligible-claim {
+    box-shadow: 0 0 0 2.5px #2e9973;
+  }
+
+  .board-cell.eligible-seal {
+    box-shadow: 0 0 0 2.5px #4474c4;
+  }
+
+  .board-cell.eligible-steal {
+    box-shadow: 0 0 0 3px #e07a16;
+  }
+
+  .game-card {
+    box-shadow:
+      0 2px 0 #c9b593,
+      0 3px 6px rgba(45, 28, 17, 0.14);
+  }
+
+  .game-card.op-card {
+    box-shadow:
+      0 2px 0 #26180f,
+      0 3px 6px rgba(34, 20, 11, 0.22);
+  }
+
+  .board-cell.tile-steal-pop {
+    animation: tileStealPopMobile 0.36s cubic-bezier(0.22, 1.3, 0.36, 1);
+  }
+
+  .card-deal-in {
+    animation: cardDealInMobile 0.22s cubic-bezier(0.22, 1.15, 0.36, 1) backwards;
+  }
+
+  .deal-d1 { animation-delay: 20ms; }
+  .deal-d2 { animation-delay: 40ms; }
+  .deal-d3 { animation-delay: 60ms; }
+  .deal-d4 { animation-delay: 80ms; }
+  .deal-d5 { animation-delay: 100ms; }
+  .deal-d6 { animation-delay: 120ms; }
+  .deal-d7 { animation-delay: 140ms; }
+}
+
 @media (pointer: coarse) {
   .modal-backdrop {
     backdrop-filter: none;

@@ -7,12 +7,16 @@
   const prefersReducedMotion = () =>
     Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function spawnStealSparks(btn) {
+  function spawnStealSparks(btn, rect) {
     if (prefersReducedMotion()) return;
     const grid = $('board-grid');
     if (!grid) return;
-    const cx = btn.offsetLeft + btn.offsetWidth / 2;
-    const cy = btn.offsetTop + btn.offsetHeight / 2;
+    const left = rect ? rect.left : btn.offsetLeft;
+    const top = rect ? rect.top : btn.offsetTop;
+    const width = rect ? rect.width : btn.offsetWidth;
+    const height = rect ? rect.height : btn.offsetHeight;
+    const cx = left + width / 2;
+    const cy = top + height / 2;
     for (let i = 0; i < 6; i++) {
       const sp = document.createElement('span');
       sp.className = 'tile-spark sp-' + i;
@@ -34,16 +38,20 @@
     setTimeout(() => { if (badge.parentNode) badge.parentNode.removeChild(badge); }, 1100);
   }
 
-  function spawnTileRipple(btn) {
+  function spawnTileRipple(btn, rect) {
     if (prefersReducedMotion()) return;
     const grid = $('board-grid');
     if (!grid) return;
+    const left = rect ? rect.left : btn.offsetLeft;
+    const top = rect ? rect.top : btn.offsetTop;
+    const width = rect ? rect.width : btn.offsetWidth;
+    const height = rect ? rect.height : btn.offsetHeight;
     const ripple = document.createElement('span');
     ripple.className = 'tile-ripple';
-    ripple.style.left = (btn.offsetLeft - 2) + 'px';
-    ripple.style.top = (btn.offsetTop - 2) + 'px';
-    ripple.style.width = (btn.offsetWidth + 4) + 'px';
-    ripple.style.height = (btn.offsetHeight + 4) + 'px';
+    ripple.style.left = (left - 2) + 'px';
+    ripple.style.top = (top - 2) + 'px';
+    ripple.style.width = (width + 4) + 'px';
+    ripple.style.height = (height + 4) + 'px';
     ripple.setAttribute('aria-hidden', 'true');
     grid.appendChild(ripple);
     setTimeout(() => { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 520);
@@ -256,8 +264,13 @@
     const deckKey = nd + ':' + od;
     if (ui.lastDeckKey && ui.lastDeckKey !== deckKey && !prefersReducedMotion()) {
       deckBtn.classList.remove('deck-bump');
-      void deckBtn.offsetWidth;
-      deckBtn.classList.add('deck-bump');
+      requestAnimationFrame(() => {
+        if (!deckBtn.isConnected) return;
+        deckBtn.classList.add('deck-bump');
+        deckBtn.addEventListener('animationend', () => {
+          deckBtn.classList.remove('deck-bump');
+        }, { once: true });
+      });
     }
     ui.lastDeckKey = deckKey;
     $('turn-counter').textContent = 'Tur ' + App.getGame().turnNumber;
@@ -538,7 +551,7 @@
       for (let i = 0; i < els.length; i++) {
         const dl = Number(els[i].dataset.dcDeadline) || 0;
         const rem = Math.max(0, Math.ceil((dl - now) / 1000));
-        els[i].textContent = '⏳ ' + rem + 's';
+        els[i].innerHTML = App.UI_ICONS.clock + ' ' + rem + ' sn';
       }
     }, 1000);
   }
@@ -616,6 +629,7 @@
       ? (App.getGame().turnNumber + ':' + App.getGame().lastMoveCell.r + ',' + App.getGame().lastMoveCell.c + ':' + App.getGame().moveLog.length)
       : null;
     const animateLastMove = moveKey !== ui.lastAnimatedMoveKey;
+    let pendingAnim = null;
 
     for (let r = 0; r < App.getGame().size; r++) {
       for (let c = 0; c < App.getGame().size; c++) {
@@ -682,29 +696,41 @@
                 break;
               }
             }
-            btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
-            void btn.offsetWidth;
-            if (topEntry && topEntry.type === 'steal') {
-              btn.classList.add('tile-steal-pop');
-              spawnStealSparks(btn);
-            } else {
-              btn.classList.add('tile-claim-pop');
-            }
-            spawnTileRipple(btn);
-            if (sl > 0) {
-              const sb = btn.querySelector('.seal-badges');
-              if (sb) {
-                sb.classList.remove('seal-stamp-in');
-                void sb.offsetWidth;
-                sb.classList.add('seal-stamp-in');
-              }
-            }
-            if (topEntry && topEntry.earnedParen) {
-              spawnFloatParen(btn);
-            }
+            pendingAnim = {
+              btn,
+              isSteal: Boolean(topEntry && topEntry.type === 'steal'),
+              sealLevel: sl,
+              earnedParen: Boolean(topEntry && topEntry.earnedParen)
+            };
           }
         }
       }
+    }
+
+    if (pendingAnim) {
+      const { btn, isSteal, sealLevel, earnedParen } = pendingAnim;
+      btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
+      const staleSb = sealLevel > 0 ? btn.querySelector('.seal-badges') : null;
+      if (staleSb) staleSb.classList.remove('seal-stamp-in');
+      requestAnimationFrame(() => {
+        if (!btn.isConnected) return;
+        const rect = {
+          left: btn.offsetLeft,
+          top: btn.offsetTop,
+          width: btn.offsetWidth,
+          height: btn.offsetHeight
+        };
+        btn.classList.add(isSteal ? 'tile-steal-pop' : 'tile-claim-pop');
+        spawnTileRipple(btn, rect);
+        if (isSteal) spawnStealSparks(btn, rect);
+        const sb = sealLevel > 0 ? btn.querySelector('.seal-badges') : null;
+        if (sb) sb.classList.add('seal-stamp-in');
+        if (earnedParen) spawnFloatParen(btn);
+        setTimeout(() => {
+          btn.classList.remove('tile-claim-pop', 'tile-steal-pop');
+          if (sb) sb.classList.remove('seal-stamp-in');
+        }, 620);
+      });
     }
 
     if (animateLastMove) {
@@ -1249,7 +1275,7 @@
       seenCardIds.clear();
     }
     if (!hideCards) ui.lastHandOwnerIdx = ownerIdx;
-    const animateDeals = !hideCards && !prefersReducedMotion();
+    const animateDeals = !hideCards && !spectator && !prefersReducedMotion();
     const dealClass = isFlipReveal ? 'card-flip-reveal' : 'card-deal-in';
     let dealIdx = 0;
 
